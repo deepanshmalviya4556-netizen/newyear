@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Relive the Journey • 2026</title>
+
+  <!-- Google Fonts: Caveat (Handwritten) & Nunito (Clean Rounded UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       COZY DOODLE SKETCHBOOK — DESIGN TOKENS
+       ========================================================================= */
+    :root {
+      --paper: #FDFBF7;
+      --dot: #D8D2C7;
+      --ink: #2D2A26;
+      --ink-soft: #635D55;
+
+      --pink: #F7A1B5;
+      --pink-soft: #FCD5DF;
+      --mint: #B8EBD0;
+      --lavender: #D7C4F3;
+      --yellow: #FDE896;
+      --white: #FFFFFF;
+
+      --border: 2px solid var(--ink);
+      --shadow-card: 4px 5px 0px var(--ink);
+      --shadow-btn: 2px 3px 0px var(--ink);
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--paper);
+      background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-hand {
+      font-family: 'Caveat', cursive;
+    }
+
+    /* =========================================================================
+       WASHI TAPE STRIPS (DIAGONAL PASTEL STRIPES)
+       ========================================================================= */
+    .washi {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 84px;
+      height: 22px;
+      border: 1.5px solid rgba(45, 42, 38, 0.22);
+      border-radius: 2px;
+      opacity: 0.92;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .washi-pink {
+      background: repeating-linear-gradient(
+        -45deg,
+        #F7A1B5,
+        #F7A1B5 6px,
+        #FDE2E9 6px,
+        #FDE2E9 12px
+      );
+    }
+
+    .washi-mint {
+      background: repeating-linear-gradient(
+        -45deg,
+        #B8EBD0,
+        #B8EBD0 6px,
+        #E4F8ED 6px,
+        #E4F8ED 12px
+      );
+    }
+
+    .washi-lavender {
+      background: repeating-linear-gradient(
+        -45deg,
+        #D7C4F3,
+        #D7C4F3 6px,
+        #F1E9FC 6px,
+        #F1E9FC 12px
+      );
+    }
+
+    .washi-yellow {
+      background: repeating-linear-gradient(
+        -45deg,
+        #FDE896,
+        #FDE896 6px,
+        #FFF7D6 6px,
+        #FFF7D6 12px
+      );
+    }
+
+    /* =========================================================================
+       CONFETTI CANVAS & SPARKLES
+       ========================================================================= */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    .spark-pop {
+      position: fixed;
+      pointer-events: none;
+      z-index: 210;
+      font-size: 16px;
+      animation: sparkFly 0.7s ease-out forwards;
+    }
+
+    @keyframes sparkFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(var(--rot)); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-7px) rotate(3deg); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.88); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* =========================================================================
+       GLOBAL FLOATING MUSIC PILL (TOP-RIGHT FIXED)
+       ========================================================================= */
+    .music-pill {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 150;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px 5px 6px;
+      background: var(--white);
+      color: var(--ink);
+      border: var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow-btn);
+      cursor: pointer;
+      transition: transform 0.16s var(--spring), box-shadow 0.16s ease;
+    }
+
+    .music-pill:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 4px 0px var(--ink);
+    }
+
+    .music-pill:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 1px 0px var(--ink);
+    }
+
+    .music-icon-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--pink);
+      border: 1.8px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .music-label {
+      font-family: 'Caveat', cursive;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1;
+      padding-top: 1px;
+      white-space: nowrap;
+    }
+
+    .music-bars {
+      display: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .music-pill.playing .music-bars {
+      display: inline-flex;
+    }
+
+    .music-pill.playing .music-mute-svg {
+      display: none;
+    }
+
+    .music-bar {
+      width: 2.5px;
+      background: var(--ink);
+      border-radius: 2px;
+      animation: barBounce 0.75s ease-in-out infinite;
+    }
+
+    .music-bar:nth-child(1) { height: 6px; animation-delay: 0s; }
+    .music-bar:nth-child(2) { height: 11px; animation-delay: 0.18s; }
+    .music-bar:nth-child(3) { height: 8px; animation-delay: 0.34s; }
+
+    @keyframes barBounce {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1.1); }
+    }
+
+    /* =========================================================================
+       SHARED BUTTONS & VIEWS
+       ========================================================================= */
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: var(--white);
+      color: var(--ink);
+      border: var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow-btn);
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s var(--spring), box-shadow 0.16s ease, background 0.2s ease;
+      user-select: none;
+    }
+
+    .btn-pill:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 4px 0px var(--ink);
+    }
+
+    .btn-pill:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 1px 0px var(--ink);
+    }
+
+    .btn-pill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-yellow { background: var(--yellow); }
+    .btn-pink { background: var(--pink); }
+    .btn-mint { background: var(--mint); }
+    .btn-lavender { background: var(--lavender); }
+
+    .view {
+      display: none;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 66px 18px 54px;
+      min-height: 100dvh;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.28s ease, transform 0.32s var(--spring);
+    }
+
+    .view.active { display: flex; flex-direction: column; }
+    .view.visible { opacity: 1; transform: translateY(0); }
+
+    /* =========================================================================
+       1. OPENING NEW YEAR 2027 POP-UP OVERLAY
+       ========================================================================= */
+    .opening-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 180;
+      background-color: var(--paper);
+      background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+
+    .opening-overlay.lifted {
+      transform: translateY(-104%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .opening-card {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      background: var(--white);
+      border: var(--border);
+      border-radius: 18px;
+      padding: 36px 24px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      transform: rotate(-1.2deg) scale(0.92);
+      opacity: 0;
+      transition: transform 0.6s var(--spring), opacity 0.45s ease;
+    }
+
+    .opening-card.entered {
+      transform: rotate(-1deg) scale(1);
+      opacity: 1;
+    }
+
+    .opening-heading {
+      font-family: 'Caveat', cursive;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.12;
+      margin: 12px 0 8px;
+    }
+
+    .opening-sub {
+      font-size: 15px;
+      color: var(--ink-soft);
+      margin: 0 0 24px;
+      line-height: 1.5;
+    }
+
+    .opening-doodle-float {
+      position: absolute;
+      pointer-events: none;
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+
+    /* =========================================================================
+       2. MAIN HUB VIEW
+       ========================================================================= */
+    .hub-header {
+      text-align: center;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .fairy-garland {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto 4px;
+      display: block;
+    }
+
+    .hub-emblem-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      margin-bottom: 6px;
+    }
+
+    .hub-emblem-center {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    .hub-title {
+      font-family: 'Caveat', cursive;
+      font-size: 44px;
+      font-weight: 700;
+      line-height: 1.05;
+      margin: 4px 0 10px;
+    }
+
+    .hub-badge {
+      display: inline-block;
+      background: var(--yellow);
+      border: var(--border);
+      border-radius: 999px;
+      padding: 4px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-btn);
+      margin-bottom: 12px;
+    }
+
+    .hub-subtitle {
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+
+    .hub-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 8px;
+    }
+
+    .hub-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      width: 100%;
+      padding: 18px 18px;
+      border: var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      text-align: left;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.22s var(--spring), box-shadow 0.2s ease;
+    }
+
+    .hub-card-1 { background: var(--pink); transform: rotate(-1deg); }
+    .hub-card-2 { background: var(--mint); transform: rotate(1deg); }
+    .hub-card-3 { background: var(--lavender); transform: rotate(-0.8deg); }
+
+    .hub-card:hover {
+      transform: translateY(-3px) rotate(0deg);
+      box-shadow: 6px 7px 0px var(--ink);
+    }
+
+    .hub-card:active {
+      transform: translate(2px, 3px) rotate(0deg);
+      box-shadow: 1px 2px 0px var(--ink);
+    }
+
+    .hub-icon-box {
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
+      background: var(--white);
+      border: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hub-card-title {
+      font-family: 'Caveat', cursive;
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.08;
+      margin: 0 0 3px;
+    }
+
+    .hub-card-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(45, 42, 38, 0.8);
+      margin: 0;
+    }
+
+    .viewed-pill {
+      position: absolute;
+      top: -11px;
+      right: 12px;
+      background: var(--white);
+      border: 1.8px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      transform: rotate(3deg);
+      box-shadow: 2px 2px 0 var(--ink);
+      display: none;
+    }
+
+    .viewed-pill.show {
+      display: inline-block;
+      animation: popIn 0.3s var(--spring);
+    }
+
+    .hub-footer {
+      text-align: center;
+      margin-top: 28px;
+      font-family: 'Caveat', cursive;
+      font-size: 21px;
+      font-style: italic;
+      color: var(--ink-soft);
+    }
+
+    /* =========================================================================
+       PAGE HEADERS (COMMON)
+       ========================================================================= */
+    .page-nav {
+      margin-bottom: 14px;
+    }
+
+    .page-kicker {
+      font-family: 'Caveat', cursive;
+      font-style: italic;
+      font-size: 19px;
+      color: var(--ink-soft);
+      margin: 0 0 2px;
+    }
+
+    .page-title {
+      font-family: 'Caveat', cursive;
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.05;
+      margin: 0 0 18px;
+    }
+
+    /* =========================================================================
+       3. PAGE 1: HIGHLIGHTS OF THE YEAR
+       ========================================================================= */
+    .mode-toggle-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--white);
+      border: var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--yellow);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+    }
+
+    /* Polaroid Card */
+    .polaroid {
+      position: relative;
+      background: var(--white);
+      border: var(--border);
+      border-radius: 6px;
+      padding: 14px 14px 18px;
+      box-shadow: var(--shadow-card);
+      animation: popIn 0.32s var(--spring);
+    }
+
+    .polaroid.tilt-l { transform: rotate(-1deg); }
+    .polaroid.tilt-r { transform: rotate(1deg); }
+
+    .media-box {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      background: #23201E;
+      border: 1.8px solid var(--ink);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .media-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #141312;
+      display: block;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--yellow);
+      color: var(--ink);
+      border: 1.8px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      box-shadow: 2px 2px 0 var(--ink);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .zoom-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 1.8px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+      transition: transform 0.16s var(--spring);
+    }
+
+    .zoom-btn:hover { transform: scale(1.08); }
+
+    .media-fallback {
+      position: absolute;
+      inset: 0;
+      background: var(--paper);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .media-fallback.show { display: flex; }
+
+    .fallback-pill {
+      margin-top: 10px;
+      background: var(--yellow);
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .polaroid-body {
+      padding-top: 14px;
+    }
+
+    .date-pill {
+      display: inline-block;
+      border: 1.6px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .badge-pink { background: var(--pink); }
+    .badge-lavender { background: var(--lavender); }
+    .badge-yellow { background: var(--yellow); }
+    .badge-mint { background: var(--mint); }
+
+    .polaroid-title {
+      font-family: 'Caveat', cursive;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 2px 0 6px;
+    }
+
+    .polaroid-caption {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+
+    /* Slide-by-Slide Controls */
+    .story-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .circle-arrow {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--white);
+      border: var(--border);
+      box-shadow: var(--shadow-btn);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.16s var(--spring);
+    }
+
+    .circle-arrow:hover:not(:disabled) { transform: scale(1.06); }
+    .circle-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .story-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .story-counter {
+      font-family: 'Caveat', cursive;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .story-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .story-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.25s var(--spring), background 0.2s ease;
+    }
+
+    .story-dot.active {
+      width: 22px;
+      background: var(--pink);
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 10px;
+    }
+
+    /* Full Timeline Mode */
+    .timeline-list {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .timeline-list.active { display: flex; }
+
+    .timeline-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 2px 0;
+    }
+
+    .timeline-dash {
+      width: 0;
+      height: 18px;
+      border-left: 2px dashed var(--ink);
+      opacity: 0.45;
+    }
+
+    .timeline-star {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 1.8px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      box-shadow: 1.5px 2px 0 var(--ink);
+    }
+
+    .timeline-end-pill {
+      margin-top: 8px;
+      background: var(--yellow);
+      border: var(--border);
+      border-radius: 999px;
+      padding: 7px 20px;
+      font-family: 'Caveat', cursive;
+      font-size: 21px;
+      font-weight: 700;
+      box-shadow: var(--shadow-btn);
+    }
+
+    /* =========================================================================
+       4. PAGE 2: LEAVE 2026 STRESS BEHIND & 2027 MANIFESTATION JAR
+       ========================================================================= */
+    .mint-card {
+      position: relative;
+      background: var(--mint);
+      border: var(--border);
+      border-radius: 18px;
+      padding: 26px 18px 22px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 26px;
+    }
+
+    .card-heading {
+      font-family: 'Caveat', cursive;
+      font-size: 29px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      line-height: 1.1;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: rgba(45, 42, 38, 0.82);
+      margin: 0 0 18px;
+    }
+
+    .clouds-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .cloud-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s var(--spring), opacity 0.25s ease;
+    }
+
+    .cloud-btn:hover { transform: scale(1.05) rotate(-1.5deg); }
+    .cloud-btn:active { transform: scale(0.92); }
+
+    .cloud-btn.popped {
+      transform: scale(1.25);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .cloud-text {
+      position: absolute;
+      font-family: 'Caveat', cursive;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      padding: 12px 14px 0;
+      line-height: 1.05;
+      pointer-events: none;
+    }
+
+    .sky-cleared-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--white);
+      border: var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-btn);
+      animation: popIn 0.35s var(--spring);
+    }
+
+    .sky-cleared-banner.show { display: flex; }
+
+    .sun-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 1.8px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .reset-link {
+      display: none;
+      margin-top: 10px;
+      background: none;
+      border: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .reset-link.show { display: inline-block; }
+
+    /* 2027 Manifestation Jar Card */
+    .manifest-card {
+      position: relative;
+      background: #FFF9E6;
+      border: var(--border);
+      border-radius: 18px;
+      padding: 26px 18px 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .manifest-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+
+    @media (max-width: 360px) {
+      .manifest-grid { grid-template-columns: 1fr; }
+    }
+
+    .wish-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 10px;
+      background: var(--white);
+      border: var(--border);
+      border-radius: 13px;
+      box-shadow: var(--shadow-btn);
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.18s var(--spring), background 0.2s ease;
+    }
+
+    .wish-chip:hover { transform: translateY(-2px); }
+    .wish-chip.collected {
+      background: var(--yellow);
+      transform: scale(1.02);
+    }
+
+    .manifest-done {
+      display: none;
+      margin-top: 14px;
+      text-align: center;
+      font-family: 'Caveat', cursive;
+      font-size: 23px;
+      font-weight: 700;
+      background: var(--pink-soft);
+      border: 1.8px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 12px;
+      animation: popIn 0.35s var(--spring);
+    }
+
+    .manifest-done.show { display: block; }
+
+    /* =========================================================================
+       5. PAGE 3: 2027 NEW YEAR NOTE
+       ========================================================================= */
+    .envelope-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 0;
+    }
+
+    .envelope-box {
+      position: relative;
+      width: 100%;
+      max-width: 330px;
+      height: 210px;
+      background: var(--lavender);
+      border: var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.22s var(--spring);
+    }
+
+    .envelope-box:hover { transform: translateY(-3px) rotate(-1deg); }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 112px;
+      background: #E8DCFA;
+      border-bottom: 2px solid var(--ink);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.5s var(--spring);
+      z-index: 3;
+    }
+
+    .envelope-box.opening .envelope-flap { transform: rotateX(180deg); }
+
+    .envelope-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--pink);
+      border: var(--border);
+      box-shadow: 2px 3px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      z-index: 5;
+    }
+
+    .envelope-hint {
+      font-family: 'Caveat', cursive;
+      font-size: 23px;
+      font-weight: 700;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .letter-section {
+      display: none;
+    }
+
+    .letter-section.open {
+      display: block;
+      animation: popIn 0.45s var(--spring);
+    }
+
+    .notebook-letter {
+      position: relative;
+      background-color: var(--white);
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 31px,
+        #E7E1D5 31px,
+        #E7E1D5 32px
+      );
+      border: var(--border);
+      border-radius: 16px;
+      padding: 32px 22px 46px;
+      box-shadow: var(--shadow-card);
+      font-family: 'Caveat', cursive;
+      font-size: 23px;
+      font-weight: 600;
+      line-height: 32px;
+      color: var(--ink);
+      margin-bottom: 22px;
+    }
+
+    .notebook-letter p {
+      margin: 0 0 18px;
+    }
+
+    .notebook-letter p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .letter-corner-doodle {
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      pointer-events: none;
+    }
+
+    .cheers-wrap {
+      text-align: center;
+    }
+
+    .cheers-btn {
+      padding: 12px 24px;
+      font-size: 15.5px;
+    }
+
+    /* =========================================================================
+       TAP-TO-ZOOM LIGHTBOX MODAL
+       ========================================================================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      background: rgba(30, 27, 25, 0.86);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox-card {
+      position: relative;
+      background: var(--white);
+      border: var(--border);
+      border-radius: 14px;
+      padding: 12px 12px 16px;
+      max-width: 94vw;
+      max-height: 90dvh;
+      box-shadow: 6px 6px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .lightbox-card img {
+      max-width: 86vw;
+      max-height: 72dvh;
+      object-fit: contain;
+      border: 1.8px solid var(--ink);
+      border-radius: 6px;
+      background: #1C1A18;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: -14px;
+      right: -10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--pink);
+      border: var(--border);
+      box-shadow: 2px 2px 0 var(--ink);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lightbox-cap {
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+      font-weight: 700;
+      margin: 10px 4px 0;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pastel Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Background Audio Element (Supports both kyun.mp3 and safarnama.mp3) -->
+  <audio id="bg-audio" loop preload="auto">
+    <source src="audio/kyun.mp3" type="audio/mpeg" />
+    <source src="audio/safarnama.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Global Floating Music Pill (Top-Right Fixed) -->
+  <button type="button" id="music-pill" class="music-pill" onclick="toggleAudio()" aria-label="Toggle background music">
+    <span class="music-icon-circle">
+      <!-- Muted SVG -->
+      <svg class="music-mute-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2D2A26" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+        <line x1="2" y1="2" x2="22" y2="22"></line>
+      </svg>
+      <!-- Active Bouncing Bars -->
+      <span class="music-bars" aria-hidden="true">
+        <span class="music-bar"></span>
+        <span class="music-bar"></span>
+        <span class="music-bar"></span>
+      </span>
+    </span>
+    <span id="music-label" class="music-label">Muted</span>
+  </button>
+
+  <!-- =========================================================================
+       1. OPENING NEW YEAR 2027 POP-UP OVERLAY
+       ========================================================================= -->
+  <div id="opening-overlay" class="opening-overlay" role="dialog" aria-modal="true" aria-labelledby="opening-title">
+    <div id="opening-card" class="opening-card">
+      <span class="washi washi-pink"></span>
+
+      <!-- Floating corner sparkles -->
+      <svg class="opening-doodle-float" style="top:16px; left:18px;" width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L14 9.5L21.5 11.5L14 13.5L12 21L10 13.5L2.5 11.5L10 9.5L12 2Z" fill="#FDE896" stroke="#2D2A26" stroke-width="1.6"/>
+      </svg>
+      <svg class="opening-doodle-float" style="top:20px; right:20px; animation-delay:-1s;" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L14 9.5L21.5 11.5L14 13.5L12 21L10 13.5L2.5 11.5L10 9.5L12 2Z" fill="#F7A1B5" stroke="#2D2A26" stroke-width="1.6"/>
+      </svg>
+
+      <!-- Hand-drawn Fairy Lights + Sparkling 2027 Badge -->
+      <svg width="240" height="72" viewBox="0 0 240 72" fill="none" style="max-width:100%;">
+        <!-- Fairy lights string -->
+        <path d="M10 14 Q120 34 230 14" stroke="#2D2A26" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="42" cy="21" r="4.5" fill="#FDE896" stroke="#2D2A26" stroke-width="1.5"/>
+        <circle cx="84" cy="26" r="4.5" fill="#F7A1B5" stroke="#2D2A26" stroke-width="1.5"/>
+        <circle cx="156" cy="26" r="4.5" fill="#B8EBD0" stroke="#2D2A26" stroke-width="1.5"/>
+        <circle cx="198" cy="21" r="4.5" fill="#D7C4F3" stroke="#2D2A26" stroke-width="1.5"/>
+        <!-- Sparkling 2027 Emblem -->
+        <rect x="86" y="34" width="68" height="32" rx="16" fill="#FDE896" stroke="#2D2A26" stroke-width="2"/>
+        <text x="120" y="56" text-anchor="middle" font-family="Caveat, cursive" font-size="24" font-weight="700" fill="#2D2A26">2027</text>
+      </svg>
+
+      <h1 id="opening-title" class="opening-heading">Wishing You a Very Happy New Year, Aarushi! ✨</h1>
+      <p class="opening-sub">Let's revisit your 2026 — one memory at a time.</p>
+
+      <button type="button" class="btn-pill btn-yellow" style="padding:11px 22px; font-size:15px;" onclick="openSketchbook(event)">
+        Open Sketchbook &amp; Start 🎉
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. MAIN HUB VIEW
+       ========================================================================= -->
+  <main id="view-hub" class="view active visible">
+    <header class="hub-header">
+      <!-- Subtle Fairy Lights Garland -->
+      <svg class="fairy-garland" viewBox="0 0 320 34" fill="none" aria-hidden="true">
+        <path d="M8 8 Q160 32 312 8" stroke="#2D2A26" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.65"/>
+        <circle cx="54" cy="17" r="4" fill="#FDE896" stroke="#2D2A26" stroke-width="1.4"/>
+        <circle cx="114" cy="22" r="4" fill="#F7A1B5" stroke="#2D2A26" stroke-width="1.4"/>
+        <circle cx="206" cy="22" r="4" fill="#B8EBD0" stroke="#2D2A26" stroke-width="1.4"/>
+        <circle cx="266" cy="17" r="4" fill="#D7C4F3" stroke="#2D2A26" stroke-width="1.4"/>
+      </svg>
+
+      <!-- Festive New Year 2027 Star/Sparkler Emblem (No Dental/Tooth Icon) -->
+      <div class="hub-emblem-row" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L14 9.5L21.5 11.5L14 13.5L12 21L10 13.5L2.5 11.5L10 9.5L12 2Z" fill="#FDE896" stroke="#2D2A26" stroke-width="1.7"/>
+        </svg>
+
+        <svg class="hub-emblem-center" width="76" height="76" viewBox="0 0 80 80" fill="none">
+          <!-- Sparkler rays -->
+          <path d="M40 6V14M40 66V74M6 40H14M66 40H74M16 16L22 22M58 58L64 64M64 16L58 22M22 58L16 64" stroke="#2D2A26" stroke-width="2" stroke-linecap="round"/>
+          <!-- Central 2027 star badge -->
+          <circle cx="40" cy="40" r="24" fill="#FDE896" stroke="#2D2A26" stroke-width="2.2"/>
+          <text x="40" y="47" text-anchor="middle" font-family="Caveat, cursive" font-size="23" font-weight="700" fill="#2D2A26">2027</text>
+          <circle cx="60" cy="22" r="3.5" fill="#F7A1B5" stroke="#2D2A26" stroke-width="1.4"/>
+          <circle cx="20" cy="58" r="3" fill="#B8EBD0" stroke="#2D2A26" stroke-width="1.4"/>
+        </svg>
+
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M12 20.5C12 20.5 3.5 14.8 3.5 8.8C3.5 5.8 5.8 3.5 8.5 3.5C10.3 3.5 11.4 4.5 12 5.6C12.6 4.5 13.7 3.5 15.5 3.5C18.2 3.5 20.5 5.8 20.5 8.8C20.5 14.8 12 20.5 12 20.5Z" fill="#F7A1B5" stroke="#2D2A26" stroke-width="1.8"/>
+        </svg>
+      </div>
+
+      <h1 class="hub-title">Relive the Journey</h1>
+      <div><span class="hub-badge">2026 • Aarushi's sketchbook</span></div>
+      <p class="hub-subtitle">Three pages, taped in with love. Tap one to open it.</p>
+    </header>
+
+    <!-- 3 Stacked Tilted Scrapbook Cards -->
+    <div class="hub-cards">
+      <!-- Card 1: Blush Pink -->
+      <button type="button" class="hub-card hub-card-1" onclick="openPage('highlights')">
+        <span id="viewed-highlights" class="viewed-pill">Viewed ✓</span>
+        <span class="hub-icon-box">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2D2A26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <path d="M21 15l-5-5L5 21"></path>
+          </svg>
+        </span>
+        <div>
+          <h2 class="hub-card-title">Highlights of the Year</h2>
+          <p class="hub-card-sub">11 Moments • May to Dec</p>
+        </div>
+      </button>
+
+      <!-- Card 2: Soft Mint -->
+      <button type="button" class="hub-card hub-card-2" onclick="openPage('stress')">
+        <span id="viewed-stress" class="viewed-pill">Viewed ✓</span>
+        <span class="hub-icon-box">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2D2A26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a5 5 0 0 1-.5-9.97A6 6 0 0 1 20 11a4 4 0 0 1-2.5 8Z"></path>
+            <path d="M5 4l.8 2L8 6.8 5.8 7.6 5 9.6l-.8-2L2 6.8l2.2-.8L5 4Z" fill="#FDE896"></path>
+          </svg>
+        </span>
+        <div>
+          <h2 class="hub-card-title">Leave 2026 Stress Behind</h2>
+          <p class="hub-card-sub">pop stress clouds • welcome 2027</p>
+        </div>
+      </button>
+
+      <!-- Card 3: Soft Lavender -->
+      <button type="button" class="hub-card hub-card-3" onclick="openPage('note')">
+        <span id="viewed-note" class="viewed-pill">Viewed ✓</span>
+        <span class="hub-icon-box">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2D2A26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+            <path d="m22 7-10 6L2 7"></path>
+          </svg>
+        </span>
+        <div>
+          <h2 class="hub-card-title">2027 New Year Note</h2>
+          <p class="hub-card-sub">a sealed letter, just for you</p>
+        </div>
+      </button>
+    </div>
+
+    <p id="hub-footer" class="hub-footer">Open all three pages to complete the sketchbook ✨</p>
+  </main>
+
+  <!-- =========================================================================
+       3. PAGE 1: HIGHLIGHTS OF THE YEAR (11 MOMENTS)
+       ========================================================================= -->
+  <section id="view-highlights" class="view">
+    <div class="page-nav">
+      <button type="button" class="btn-pill" onclick="goHub('highlights')">← Back to Hub</button>
+    </div>
+    <p class="page-kicker">11 moments • May to Dec</p>
+    <h2 class="page-title">Highlights of the Year</h2>
+
+    <!-- Segmented Toggle Pill -->
+    <div class="mode-toggle-wrap">
+      <div class="mode-toggle" role="tablist">
+        <button type="button" id="btn-slide" class="mode-btn active" onclick="setHighlightMode('slide')">Slide-by-Slide</button>
+        <button type="button" id="btn-timeline" class="mode-btn" onclick="setHighlightMode('timeline')">Full Timeline</button>
+      </div>
+    </div>
+
+    <!-- Slide-by-Slide View -->
+    <div id="slide-container">
+      <div id="slide-stage"></div>
+
+      <div class="story-controls">
+        <button type="button" id="prev-slide" class="circle-arrow" onclick="stepSlide(-1)" aria-label="Previous memory">‹</button>
+        <div class="story-center">
+          <span id="slide-counter" class="story-counter">1 / 11</span>
+          <div id="slide-dots" class="story-dots"></div>
+        </div>
+        <button type="button" id="next-slide" class="circle-arrow" onclick="stepSlide(1)" aria-label="Next memory">›</button>
+      </div>
+      <p class="swipe-hint">swipe the photo or use the arrows</p>
+    </div>
+
+    <!-- Full Timeline View -->
+    <div id="timeline-container" class="timeline-list"></div>
+  </section>
+
+  <!-- =========================================================================
+       4. PAGE 2: LEAVE 2026 STRESS BEHIND & 2027 MANIFESTATION JAR
+       ========================================================================= -->
+  <section id="view-stress" class="view">
+    <div class="page-nav">
+      <button type="button" class="btn-pill" onclick="goHub('stress')">← Back to Hub</button>
+    </div>
+    <p class="page-kicker">fresh start • good vibes only</p>
+    <h2 class="page-title">Leave 2026 Stress Behind</h2>
+
+    <!-- Soft Mint Stress Clouds Card -->
+    <div class="mint-card">
+      <span class="washi washi-lavender" style="transform: translateX(-50%) rotate(2deg);"></span>
+      <h3 class="card-heading">Pop the 2026 Stress Clouds</h3>
+      <p class="card-desc">Tap each cloud. They don't get to follow you into 2027.</p>
+
+      <div id="clouds-grid" class="clouds-grid">
+        <button type="button" class="cloud-btn" onclick="popCloud(this, event)">
+          <svg viewBox="0 0 160 100" width="100%" height="96" fill="none">
+            <path d="M38 82H124C138 82 148 72 148 59C148 47 139 38 127 37C124 21 110 10 92 10C77 10 64 18 59 31C55 29 50 28 45 28C31 28 20 39 20 53C20 55 20.3 57 20.8 59C15 62 12 68 14 74C16 79 26 82 38 82Z" fill="#FFFFFF" stroke="#2D2A26" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
+          <span class="cloud-text">NEET Prep Grind</span>
+        </button>
+
+        <button type="button" class="cloud-btn" onclick="popCloud(this, event)">
+          <svg viewBox="0 0 160 100" width="100%" height="96" fill="none">
+            <path d="M38 82H124C138 82 148 72 148 59C148 47 139 38 127 37C124 21 110 10 92 10C77 10 64 18 59 31C55 29 50 28 45 28C31 28 20 39 20 53C20 55 20.3 57 20.8 59C15 62 12 68 14 74C16 79 26 82 38 82Z" fill="#FFFFFF" stroke="#2D2A26" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
+          <span class="cloud-text">Re-NEET Stress</span>
+        </button>
+
+        <button type="button" class="cloud-btn" onclick="popCloud(this, event)">
+          <svg viewBox="0 0 160 100" width="100%" height="96" fill="none">
+            <path d="M38 82H124C138 82 148 72 148 59C148 47 139 38 127 37C124 21 110 10 92 10C77 10 64 18 59 31C55 29 50 28 45 28C31 28 20 39 20 53C20 55 20.3 57 20.8 59C15 62 12 68 14 74C16 79 26 82 38 82Z" fill="#FFFFFF" stroke="#2D2A26" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
+          <span class="cloud-text">Overthinking</span>
+        </button>
+
+        <button type="button" class="cloud-btn" onclick="popCloud(this, event)">
+          <svg viewBox="0 0 160 100" width="100%" height="96" fill="none">
+            <path d="M38 82H124C138 82 148 72 148 59C148 47 139 38 127 37C124 21 110 10 92 10C77 10 64 18 59 31C55 29 50 28 45 28C31 28 20 39 20 53C20 55 20.3 57 20.8 59C15 62 12 68 14 74C16 79 26 82 38 82Z" fill="#FFFFFF" stroke="#2D2A26" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
+          <span class="cloud-text">Hectic Days</span>
+        </button>
+      </div>
+
+      <div id="sky-cleared" class="sky-cleared-banner">
+        <span style="font-family:'Caveat', cursive; font-size:21px; font-weight:700; line-height:1.2;">
+          Sky cleared! Sirf sukoon bacha hai. Ready for 2027! ✨
+        </span>
+        <span class="sun-circle">☀️</span>
+      </div>
+
+      <button type="button" id="reset-clouds" class="reset-link" onclick="resetClouds()">Pop again ↺</button>
+    </div>
+
+    <!-- 2027 Manifestation Jar Card -->
+    <div class="manifest-card">
+      <span class="washi washi-pink"></span>
+      <h3 class="card-heading">2027 Manifestation Jar ✨</h3>
+      <p class="card-desc">Tap to collect your wishes for the new year!</p>
+
+      <div class="manifest-grid">
+        <button type="button" class="wish-chip" onclick="toggleWishChip(this, event)">3–4 Epic Trips 🚗</button>
+        <button type="button" class="wish-chip" onclick="toggleWishChip(this, event)">Ek Foreign Trip ✈️</button>
+        <button type="button" class="wish-chip" onclick="toggleWishChip(this, event)">Full Sukoon &amp; No Stress 🕊️</button>
+        <button type="button" class="wish-chip" onclick="toggleWishChip(this, event)">Best College Memories 🎓</button>
+      </div>
+
+      <div id="manifest-done" class="manifest-done">All locked in for 2027! 🥂✨</div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       5. PAGE 3: 2027 NEW YEAR NOTE
+       ========================================================================= -->
+  <section id="view-note" class="view">
+    <div class="page-nav">
+      <button type="button" class="btn-pill" onclick="goHub('note')">← Back to Hub</button>
+    </div>
+    <p class="page-kicker">sealed with love ✨</p>
+    <h2 class="page-title">2027 New Year Note</h2>
+
+    <!-- Interactive Tap-to-Open Pastel Envelope -->
+    <div id="envelope-wrap" class="envelope-wrap">
+      <div id="envelope-box" class="envelope-box" onclick="openEnvelope(event)">
+        <div class="envelope-flap"></div>
+        <div class="envelope-seal">⭐</div>
+      </div>
+      <p class="envelope-hint">Tap to unseal your 2027 letter 💌</p>
+    </div>
+
+    <!-- Lined-Notebook Letter Card -->
+    <div id="letter-section" class="letter-section">
+      <article class="notebook-letter">
+        <span class="washi washi-yellow"></span>
+
+        <p>Happy New Year Aarushi!! 🥳✨</p>
+
+        <p>Ye saal tere liye sach mein bohot hectic raha yaar. Pehle NEET ki preparation, phir exam, phir re-exam 😅 aur uske baad MBBS ki jagah BDS mil gaya. Par koi nahi, jo hota hai acche ke liye hi hota hai, isme bhi aage chalke tera kuch badhiya hi hoga dekhna ✨</p>
+
+        <p>Is 2027 mein bas yahi wish hai ki pichle saal jo bhi tune miss kiya hai, woh sab is saal mast enjoy kare. Pichle saal ka saara stress khatam ho aur teri college life ekdum badhiya jaaye 🙌 3-4 trips maar lena, aur ho sake toh ek-aad foreign trip bhi ✈️😎</p>
+
+        <p>Aur haan, tera aur Akvii ka bond bhi aur strong ho ✨</p>
+
+        <p>Last mein bas yahi bolunga ki apni friendship aise hi strong rahe 🧡 Meri life mein kam hi log hain jo genuinely khaas hain, aur tu unme se ek hai. Naye college mein mast naye dost bana, par purane wale ko bhi yaad rakhna 😅✨ Before the year ends, I want you to know how much you mean to me ❤️</p>
+
+        <p>Once again, Happy New Year!! 🥂🎉<br />Koshish karte hain milne ki is saal 🤞🏻</p>
+
+        <!-- Small Hand-Drawn Sparkles Doodle (Bottom-Right) -->
+        <svg class="letter-corner-doodle" width="44" height="34" viewBox="0 0 44 34" fill="none" aria-hidden="true">
+          <path d="M24 4L26.5 13L35.5 15.5L26.5 18L24 27L21.5 18L12.5 15.5L21.5 13L24 4Z" fill="#FDE896" stroke="#2D2A26" stroke-width="1.6"/>
+          <path d="M8 18L9.2 22L13.2 23.2L9.2 24.4L8 28.4L6.8 24.4L2.8 23.2L6.8 22L8 18Z" fill="#F7A1B5" stroke="#2D2A26" stroke-width="1.3"/>
+        </svg>
+      </article>
+
+      <div class="cheers-wrap">
+        <button type="button" id="cheers-btn" class="btn-pill btn-yellow cheers-btn" onclick="celebrate2027(event)">
+          Cheers to 2027! 🥂✨
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAP-TO-ZOOM LIGHTBOX MODAL
+       ========================================================================= -->
+  <div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-card">
+      <button type="button" class="lightbox-close" onclick="closeLightbox(event, true)" aria-label="Close zoom">✕</button>
+      <img id="lightbox-img" alt="Zoomed memory" />
+      <p id="lightbox-cap" class="lightbox-cap"></p>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       11 MILESTONES DATA (EXACT SERIAL ORDER & FILENAMES)
+       ========================================================================= */
+    const MILESTONES = [
+      {
+        date: "May 3, 2026",
+        title: "NEET Exam Day",
+        media: "images/01_may3_neet.jpg",
+        type: "image",
+        badge: "badge-pink",
+        tape: "washi-pink",
+        caption: `"All the very best" at 12:09. "Haaa" at 12:10. Paper kaafi sahi gaya — the only problem? It was easy for everyone else too.`
+      },
+      {
+        date: "June 21, 2026",
+        title: "The Re-NEET Plot Twist",
+        media: "images/02_june21_reneet.jpg",
+        type: "image",
+        badge: "badge-lavender",
+        tape: "washi-lavender",
+        caption: `NTA added a surprise extra month and an Advanced-level paper. Phy & Chem from another planet — and you still survived it with pure strength. Maidaan fateh.`
+      },
+      {
+        date: "July 16, 2026",
+        title: "Result Day & The Iconic Hoarding",
+        media: "images/03_july16_result.jpg",
+        type: "image",
+        badge: "badge-yellow",
+        tape: "washi-yellow",
+        caption: `Shehar ka naam roshan kiya — officially, on a totally-real hoarding. Your review: "Wtf is thiss." Iconic forever.`
+      },
+      {
+        date: "BDS Allotted",
+        title: "College Mila!",
+        media: "images/05_college_allotted.jpg",
+        type: "image",
+        badge: "badge-pink",
+        tape: "washi-mint",
+        caption: `A brand new Indore chapter unlocked — jo hota hai acche ke liye hi hota hai.`
+      },
+      {
+        date: "Nov 14, 2026",
+        title: "Departure for Indore",
+        media: "images/06_nov14_departure.jpg",
+        type: "image",
+        badge: "badge-mint",
+        tape: "washi-pink",
+        caption: `Bags packed, mixed emotions, and stepping into a whole new city and chapter.`
+      },
+      {
+        date: "Nov 16, 2026",
+        title: "First Day of College",
+        media: "images/07_nov16_firstday.jpg",
+        type: "image",
+        badge: "badge-lavender",
+        tape: "washi-lavender",
+        caption: `New campus, new faces, and the official start of college life.`
+      },
+      {
+        date: "Nov 18, 2026",
+        title: "White Coat",
+        media: "images/08_nov18_whitecoat.mp4",
+        type: "video",
+        badge: "badge-yellow",
+        tape: "washi-yellow",
+        caption: `Putting on the white coat for the very first time — a moment to remember forever.`
+      },
+      {
+        date: "Nov 29, 2026",
+        title: "Gift Exchange Day",
+        media: "images/09_nov29_gifts.jpg",
+        type: "image",
+        badge: "badge-pink",
+        tape: "washi-pink",
+        caption: `Thoughtful little gifts, big smiles, and memories worth keeping.`
+      },
+      {
+        date: "Dec 7, 2026",
+        title: "First Anatomy Class",
+        media: "images/10_dec7_anatomy.mp4",
+        type: "video",
+        badge: "badge-pink",
+        tape: "washi-mint",
+        caption: `Bones, bones and more bones. Welcome to the real deal.`
+      },
+      {
+        date: "Dec 9, 2026",
+        title: "Event Coordinator",
+        media: "images/11_dec9_coordinator.jpg",
+        type: "image",
+        badge: "badge-mint",
+        tape: "washi-lavender",
+        caption: `Already stepping up, organizing events, and owning campus life like a pro.`
+      },
+      {
+        date: "Dec 12, 2026",
+        title: "First University Certificate",
+        media: "images/12_dec12_certificate.jpg",
+        type: "image",
+        badge: "badge-lavender",
+        tape: "washi-yellow",
+        caption: `3rd Prize, Hand Made Poster! They wrote "Ayushi" — but we all know whose poster that was.`
+      }
+    ];
+
+    /* =========================================================================
+       APP STATE
+       ========================================================================= */
+    let currentView = "hub";
+    let highlightMode = "slide";
+    let slideIndex = 0;
+    const visited = { highlights: false, stress: false, note: false };
+
+    /* =========================================================================
+       AUDIO ENGINE + SMART VIDEO AUTO-PAUSE / AUTO-RESUME
+       ========================================================================= */
+    const bgAudio = document.getElementById("bg-audio");
+    const musicPill = document.getElementById("music-pill");
+    const musicLabel = document.getElementById("music-label");
+
+    let audioPlaying = false;
+    let resumeAfterVideo = false;
+
+    function updateMusicUI() {
+      musicPill.classList.toggle("playing", audioPlaying);
+      musicLabel.textContent = audioPlaying ? "Kyun Na Hum Tum" : "Muted";
+    }
+
+    function playBgAudio() {
+      try {
+        bgAudio.volume = 0.35;
+        const p = bgAudio.play();
+        if (p !== undefined) {
+          p.then(() => {
+            audioPlaying = true;
+            updateMusicUI();
+          }).catch(() => {
+            audioPlaying = false;
+            updateMusicUI();
+          });
+        }
+      } catch (e) {
+        audioPlaying = false;
+        updateMusicUI();
+      }
+    }
+
+    function toggleAudio() {
+      resumeAfterVideo = false;
+      if (audioPlaying) {
+        try { bgAudio.pause(); } catch (e) {}
+        audioPlaying = false;
+        updateMusicUI();
+      } else {
+        playBgAudio();
+      }
+    }
+
+    function isAnyVideoPlaying() {
+      return Array.from(document.querySelectorAll("video")).some((v) => !v.paused && !v.ended);
+    }
+
+    function pauseAllVideos() {
+      document.querySelectorAll("video").forEach((v) => {
+        if (!v.paused) {
+          try { v.pause(); } catch (e) {}
+        }
+      });
+    }
+
+    // Capture-phase video listeners for automatic music pause/resume
+    document.addEventListener("play", (e) => {
+      if (e.target && e.target.tagName === "VIDEO") {
+        document.querySelectorAll("video").forEach((v) => {
+          if (v !== e.target && !v.paused) {
+            try { v.pause(); } catch (err) {}
+          }
+        });
+        if (audioPlaying) {
+          resumeAfterVideo = true;
+          try { bgAudio.pause(); } catch (err) {}
+          audioPlaying = false;
+          updateMusicUI();
+        }
+      }
+    }, true);
+
+    function onVideoStopped(e) {
+      if (e.target && e.target.tagName === "VIDEO") {
+        setTimeout(() => {
+          if (resumeAfterVideo && !isAnyVideoPlaying()) {
+            resumeAfterVideo = false;
+            playBgAudio();
+          }
+        }, 120);
+      }
+    }
+
+    document.addEventListener("pause", onVideoStopped, true);
+    document.addEventListener("ended", onVideoStopped, true);
+
+    /* =========================================================================
+       OPENING OVERLAY & VIEW NAVIGATION
+       ========================================================================= */
+    function openSketchbook(e) {
+      if (e) spawnSparks(e.clientX, e.clientY, 10);
+      fireConfetti(70);
+      document.getElementById("opening-overlay").classList.add("lifted");
+      if (!audioPlaying) playBgAudio();
+    }
+
+    function openPage(page) {
+      pauseAllVideos();
+      switchView(page);
+      if (page === "highlights") {
+        renderSlide();
+        renderTimeline();
+      }
+    }
+
+    function goHub(fromPage) {
+      pauseAllVideos();
+      if (fromPage && visited.hasOwnProperty(fromPage)) {
+        visited[fromPage] = true;
+        const badge = document.getElementById(`viewed-${fromPage}`);
+        if (badge) badge.classList.add("show");
+        if (visited.highlights && visited.stress && visited.note) {
+          document.getElementById("hub-footer").textContent = "Sketchbook complete. Here's to an even better 2027! ✨";
+        }
+      }
+      switchView("hub");
+    }
+
+    function switchView(target) {
+      if (target === currentView) return;
+      const oldEl = document.getElementById(`view-${currentView}`);
+      const newEl = document.getElementById(`view-${target}`);
+
+      oldEl.classList.remove("visible");
+      setTimeout(() => {
+        oldEl.classList.remove("active");
+        currentView = target;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        newEl.classList.add("active");
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => newEl.classList.add("visible"));
+        });
+      }, 200);
+    }
+
+    /* =========================================================================
+       PAGE 1: HIGHLIGHTS POLAROID BUILDER
+       ========================================================================= */
+    function buildPolaroid(item, idx) {
+      const card = document.createElement("article");
+      card.className = `polaroid ${idx % 2 === 0 ? "tilt-l" : "tilt-r"}`;
+
+      const isVideo = item.type === "video";
+      card.innerHTML = `
+        <span class="washi ${item.tape}"></span>
+        <div class="media-box">
+          ${isVideo ? `<span class="video-badge">🎬 Video Memory</span>` : ""}
+          ${isVideo
+            ? `<video src="${item.media}" controls playsinline preload="metadata"></video>`
+            : `<img src="${item.media}" alt="${item.title}" loading="lazy" />
+               <button type="button" class="zoom-btn" aria-label="Zoom photo">
+                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2D2A26" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                   <circle cx="11" cy="11" r="8"></circle>
+                   <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                   <line x1="11" y1="8" x2="11" y2="14"></line>
+                   <line x1="8" y1="11" x2="14" y2="11"></line>
+                 </svg>
+               </button>`
+          }
+          <div class="media-fallback">
+            <span style="font-size:32px;">${isVideo ? "🎬" : "📸"}</span>
+            <p style="margin:6px 0 0; font-size:13px; color:#635D55;">Place your ${isVideo ? "video" : "photo"} here:</p>
+            <span class="fallback-pill">${item.media}</span>
+          </div>
+        </div>
+        <div class="polaroid-body">
+          <span class="date-pill ${item.badge}">${item.date}</span>
+          <h3 class="polaroid-title">${item.title}</h3>
+          <p class="polaroid-caption">${item.caption}</p>
+        </div>
+      `;
+
+      const fallback = card.querySelector(".media-fallback");
+      if (isVideo) {
+        const vid = card.querySelector("video");
+        vid.addEventListener("error", () => {
+          vid.style.display = "none";
+          fallback.classList.add("show");
+        });
+      } else {
+        const img = card.querySelector("img");
+        const zoomBtn = card.querySelector(".zoom-btn");
+        img.addEventListener("error", () => {
+          img.style.display = "none";
+          zoomBtn.style.display = "none";
+          fallback.classList.add("show");
+        });
+        zoomBtn.addEventListener("click", () => openLightbox(item.media, `${item.date} — ${item.title}`));
+        img.addEventListener("click", () => openLightbox(item.media, `${item.date} — ${item.title}`));
+      }
+
+      return card;
+    }
+
+    function renderSlide() {
+      const stage = document.getElementById("slide-stage");
+      stage.innerHTML = "";
+      stage.appendChild(buildPolaroid(MILESTONES[slideIndex], slideIndex));
+
+      document.getElementById("slide-counter").textContent = `${slideIndex + 1} / ${MILESTONES.length}`;
+      document.getElementById("prev-slide").disabled = slideIndex === 0;
+      document.getElementById("next-slide").disabled = slideIndex === MILESTONES.length - 1;
+
+      const dotsWrap = document.getElementById("slide-dots");
+      dotsWrap.innerHTML = "";
+      MILESTONES.forEach((_, i) => {
+        const d = document.createElement("button");
+        d.type = "button";
+        d.className = `story-dot ${i === slideIndex ? "active" : ""}`;
+        d.setAttribute("aria-label", `Go to moment ${i + 1}`);
+        d.onclick = () => {
+          pauseAllVideos();
+          slideIndex = i;
+          renderSlide();
+        };
+        dotsWrap.appendChild(d);
+      });
+    }
+
+    function renderTimeline() {
+      const list = document.getElementById("timeline-container");
+      list.innerHTML = "";
+      MILESTONES.forEach((item, idx) => {
+        const wrap = document.createElement("div");
+        wrap.style.width = "100%";
+        wrap.appendChild(buildPolaroid(item, idx));
+        list.appendChild(wrap);
+
+        const conn = document.createElement("div");
+        conn.className = "timeline-connector";
+        conn.innerHTML = `<span class="timeline-dash"></span><span class="timeline-star">☆</span><span class="timeline-dash"></span>`;
+        list.appendChild(conn);
+      });
+
+      const endPill = document.createElement("div");
+      endPill.className = "timeline-end-pill";
+      endPill.textContent = "To be continued in 2027... ✨";
+      list.appendChild(endPill);
+    }
+
+    function setHighlightMode(mode) {
+      pauseAllVideos();
+      highlightMode = mode;
+      const isSlide = mode === "slide";
+      document.getElementById("btn-slide").classList.toggle("active", isSlide);
+      document.getElementById("btn-timeline").classList.toggle("active", !isSlide);
+      document.getElementById("slide-container").style.display = isSlide ? "block" : "none";
+      document.getElementById("timeline-container").classList.toggle("active", !isSlide);
+    }
+
+    function stepSlide(delta) {
+      const next = slideIndex + delta;
+      if (next < 0 || next >= MILESTONES.length) return;
+      pauseAllVideos();
+      slideIndex = next;
+      renderSlide();
+    }
+
+    // Touch swipe & keyboard arrows for Slide-by-Slide
+    let touchX = 0, touchY = 0;
+    document.addEventListener("touchstart", (e) => {
+      touchX = e.changedTouches[0].screenX;
+      touchY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    document.addEventListener("touchend", (e) => {
+      if (currentView !== "highlights" || highlightMode !== "slide") return;
+      const dx = e.changedTouches[0].screenX - touchX;
+      const dy = e.changedTouches[0].screenY - touchY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) stepSlide(1);
+        else stepSlide(-1);
+      }
+    }, { passive: true });
+
+    document.addEventListener("keydown", (e) => {
+      if (currentView === "highlights" && highlightMode === "slide") {
+        if (e.key === "ArrowRight") stepSlide(1);
+        if (e.key === "ArrowLeft") stepSlide(-1);
+      }
+      if (e.key === "Escape") closeLightbox(null, true);
+    });
+
+    /* =========================================================================
+       LIGHTBOX MODAL
+       ========================================================================= */
+    function openLightbox(src, caption) {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox-cap").textContent = caption;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox(e, force = false) {
+      const lb = document.getElementById("lightbox");
+      if (force || (e && e.target === lb)) lb.classList.remove("open");
+    }
+
+    /* =========================================================================
+       PAGE 2: STRESS CLOUDS & 2027 MANIFESTATION JAR
+       ========================================================================= */
+    let poppedClouds = 0;
+    function popCloud(btn, e) {
+      if (btn.classList.contains("popped")) return;
+      btn.classList.add("popped");
+      poppedClouds++;
+      if (e) spawnSparks(e.clientX, e.clientY, 8);
+
+      if (poppedClouds === 4) {
+        setTimeout(() => {
+          document.getElementById("clouds-grid").style.display = "none";
+          document.getElementById("sky-cleared").classList.add("show");
+          document.getElementById("reset-clouds").classList.add("show");
+          fireConfetti(60);
+        }, 240);
+      }
+    }
+
+    function resetClouds() {
+      poppedClouds = 0;
+      document.querySelectorAll(".cloud-btn").forEach((b) => b.classList.remove("popped"));
+      document.getElementById("clouds-grid").style.display = "grid";
+      document.getElementById("sky-cleared").classList.remove("show");
+      document.getElementById("reset-clouds").classList.remove("show");
+    }
+
+    function toggleWishChip(btn, e) {
+      if (btn.classList.contains("collected")) return;
+      btn.classList.add("collected");
+      btn.textContent = `✓ ${btn.textContent}`;
+      if (e) spawnSparks(e.clientX, e.clientY, 7);
+
+      const allCollected = Array.from(document.querySelectorAll(".wish-chip")).every((c) => c.classList.contains("collected"));
+      if (allCollected) {
+        document.getElementById("manifest-done").classList.add("show");
+        fireConfetti(50);
+      }
+    }
+
+    /* =========================================================================
+       PAGE 3: ENVELOPE & CHEERS TO 2027
+       ========================================================================= */
+    function openEnvelope(e) {
+      const box = document.getElementById("envelope-box");
+      if (box.classList.contains("opening")) return;
+      box.classList.add("opening");
+      if (e) spawnSparks(e.clientX, e.clientY, 10);
+      fireConfetti(55);
+      setTimeout(() => {
+        document.getElementById("envelope-wrap").style.display = "none";
+        document.getElementById("letter-section").classList.add("open");
+      }, 420);
+    }
+
+    function celebrate2027(e) {
+      if (e) spawnSparks(e.clientX, e.clientY, 12);
+      fireConfetti(80);
+      setTimeout(() => fireConfetti(50), 260);
+      document.getElementById("cheers-btn").textContent = "Happy New Year 2027! 🎆✨ (Tap for more confetti!)";
+    }
+
+    /* =========================================================================
+       SPARKLES & PASTEL CONFETTI ENGINE
+       ========================================================================= */
+    const SPARKS = ["✨", "⭐", "🎉", "💛", "🌸"];
+    function spawnSparks(x, y, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "spark-pop";
+        el.textContent = SPARKS[Math.floor(Math.random() * SPARKS.length)];
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const dist = 26 + Math.random() * 40;
+        el.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--ty", `${Math.sin(angle) * dist - 12}px`);
+        el.style.setProperty("--rot", `${(Math.random() - 0.5) * 90}deg`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 720);
+      }
+    }
+
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let confetti = [];
+    let animId = null;
+    const COLORS = ["#F7A1B5", "#B8EBD0", "#D7C4F3", "#FDE896", "#FFFFFF"];
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function fireConfetti(count = 65) {
+      resizeCanvas();
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: window.innerWidth * (0.15 + Math.random() * 0.7),
+          y: window.innerHeight * 0.42,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -(Math.random() * 10 + 4),
+          size: Math.random() * 7 + 5,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.24,
+          alpha: 1
+        });
+      }
+      if (!animId) loopConfetti();
+    }
+
+    function loopConfetti() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      confetti = confetti.filter((p) => p.alpha > 0.02 && p.y < window.innerHeight + 30);
+
+      for (const p of confetti) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.27;
+        p.vx *= 0.985;
+        p.rot += p.vrot;
+        p.alpha -= 0.0085;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = "#2D2A26";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.roundRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65, 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (confetti.length > 0) {
+        animId = requestAnimationFrame(loopConfetti);
+      } else {
+        animId = null;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      }
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+
+    /* =========================================================================
+       INITIALIZE ON LOAD
+       ========================================================================= */
+    window.onload = function () {
+      resizeCanvas();
+      updateMusicUI();
+      setTimeout(() => {
+        document.getElementById("opening-card").classList.add("entered");
+      }, 180);
+    };
+  </script>
+</body>
+</html>
