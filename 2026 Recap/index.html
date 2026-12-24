@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Relive the Journey • 2026</title>
 
+  <!-- Top-Priority Preload for the First Highlight Photo -->
+  <link rel="preload" as="image" href="images/01_may3_neet.jpg" />
+
   <!-- Google Fonts: Caveat (Handwritten) & Nunito (Clean Rounded UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -113,7 +116,7 @@
     }
 
     /* =========================================================================
-       CONFETTI CANVAS & SPARKLES
+       CONFETTI CANVAS, SPARKLES & TOAST
        ========================================================================= */
     #confetti-canvas {
       position: fixed;
@@ -130,6 +133,32 @@
       z-index: 210;
       font-size: 16px;
       animation: sparkFly 0.7s ease-out forwards;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--yellow);
+      color: var(--ink);
+      border: var(--border);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+      font-weight: 700;
+      box-shadow: var(--shadow-card);
+      z-index: 230;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: transform 0.35s var(--spring), opacity 0.25s ease;
+    }
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
     }
 
     @keyframes sparkFly {
@@ -150,6 +179,17 @@
     @keyframes popIn {
       0% { opacity: 0; transform: translateY(12px) scale(0.96); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes shimmerMove {
+      0% { background-position: -220% 0; }
+      100% { background-position: 220% 0; }
+    }
+
+    @keyframes dropIntoJar {
+      0% { opacity: 0; transform: translateY(-28px) scale(0.75) rotate(-8deg); }
+      65% { opacity: 1; transform: translateY(4px) scale(1.06) rotate(2deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(var(--jar-rot, 0deg)); }
     }
 
     /* =========================================================================
@@ -386,7 +426,7 @@
 
     .hub-title {
       font-family: 'Caveat', cursive;
-      font-size: 44px;
+      font-size: 42px;
       font-weight: 700;
       line-height: 1.05;
       margin: 4px 0 10px;
@@ -478,7 +518,8 @@
       position: absolute;
       top: -11px;
       right: 12px;
-      background: var(--white);
+      background: #D8F5E3;
+      color: #1A5C38;
       border: 1.8px solid var(--ink);
       border-radius: 999px;
       padding: 2px 10px;
@@ -527,7 +568,7 @@
     }
 
     /* =========================================================================
-       3. PAGE 1: HIGHLIGHTS OF THE YEAR
+       3. PAGE 1: HIGHLIGHTS OF THE YEAR + SHIMMER SKELETON
        ========================================================================= */
     .mode-toggle-wrap {
       display: flex;
@@ -581,7 +622,15 @@
       position: relative;
       width: 100%;
       height: 320px;
-      background: #23201E;
+      background: linear-gradient(
+        110deg,
+        #F8EFE6 25%,
+        #FFF7E8 45%,
+        #FCE4EC 55%,
+        #F8EFE6 75%
+      );
+      background-size: 240% 100%;
+      animation: shimmerMove 1.6s linear infinite;
       border: 1.8px solid var(--ink);
       border-radius: 4px;
       overflow: hidden;
@@ -590,11 +639,22 @@
       justify-content: center;
     }
 
+    .media-box.loaded {
+      background: #23201E;
+      animation: none;
+    }
+
     .media-box img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .media-box img.is-loaded {
+      opacity: 1;
     }
 
     .media-box video {
@@ -945,58 +1005,138 @@
     }
 
     .manifest-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 11px;
-    }
-
-    @media (max-width: 360px) {
-      .manifest-grid { grid-template-columns: 1fr; }
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 16px;
     }
 
     .wish-chip {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 11px 10px;
+      gap: 5px;
+      padding: 8px 12px;
       background: var(--white);
       border: var(--border);
-      border-radius: 13px;
+      border-radius: 999px;
       box-shadow: var(--shadow-btn);
       font-family: 'Nunito', sans-serif;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--ink);
       cursor: pointer;
-      text-align: center;
-      transition: transform 0.18s var(--spring), background 0.2s ease;
+      transition: transform 0.18s var(--spring), opacity 0.2s ease, background 0.2s ease;
     }
 
-    .wish-chip:hover { transform: translateY(-2px); }
+    .wish-chip:hover:not(.collected) { transform: translateY(-2px); }
     .wish-chip.collected {
-      background: var(--yellow);
-      transform: scale(1.02);
+      background: var(--mint);
+      opacity: 0.58;
+      cursor: default;
+      box-shadow: none;
     }
 
-    .manifest-done {
-      display: none;
-      margin-top: 14px;
+    /* Glass Doodle Jar */
+    .jar-stage {
+      position: relative;
+      max-width: 280px;
+      margin: 6px auto 16px;
+    }
+
+    .jar-lid {
+      width: 126px;
+      height: 22px;
+      margin: 0 auto;
+      background: var(--yellow);
+      border: var(--border);
+      border-radius: 8px 8px 3px 3px;
+      box-shadow: inset 0 -4px 0 rgba(45, 42, 38, 0.08);
+    }
+
+    .jar-neck {
+      width: 108px;
+      height: 10px;
+      margin: -2px auto 0;
+      background: rgba(255, 255, 255, 0.85);
+      border-left: var(--border);
+      border-right: var(--border);
+    }
+
+    .jar-body {
+      position: relative;
+      min-height: 150px;
+      background: rgba(255, 255, 255, 0.82);
+      border: var(--border);
+      border-radius: 26px 26px 34px 34px;
+      padding: 14px 12px 16px;
+      box-shadow: 4px 5px 0 rgba(45, 42, 38, 0.14);
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-end;
+      justify-content: center;
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    .jar-body::before {
+      content: "";
+      position: absolute;
+      top: 14px;
+      left: 12px;
+      width: 8px;
+      height: 54px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      pointer-events: none;
+    }
+
+    .jar-empty-hint {
+      width: 100%;
       text-align: center;
       font-family: 'Caveat', cursive;
-      font-size: 23px;
-      font-weight: 700;
-      background: var(--pink-soft);
-      border: 1.8px solid var(--ink);
-      border-radius: 12px;
-      padding: 8px 12px;
-      animation: popIn 0.35s var(--spring);
+      font-size: 20px;
+      color: var(--ink-soft);
+      margin: auto 0;
     }
 
-    .manifest-done.show { display: block; }
+    .jar-note {
+      display: inline-block;
+      padding: 4px 10px;
+      border: 1.6px solid var(--ink);
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      box-shadow: 1.5px 2px 0 var(--ink);
+      animation: dropIntoJar 0.45s var(--spring) forwards;
+    }
+
+    .custom-wish-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .custom-wish-input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 13px;
+      background: var(--white);
+      border: var(--border);
+      border-radius: 999px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .custom-wish-input:focus {
+      box-shadow: 0 0 0 3px rgba(247, 161, 181, 0.45);
+    }
 
     /* =========================================================================
-       5. PAGE 3: 2027 NEW YEAR NOTE
+       5. PAGE 3: A NEW YEAR NOTE FOR YOU
        ========================================================================= */
     .envelope-wrap {
       display: flex;
@@ -1042,16 +1182,15 @@
       top: 52%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
-      background: var(--pink);
+      background: #E86A82;
       border: var(--border);
       box-shadow: 2px 3px 0 var(--ink);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
       z-index: 5;
     }
 
@@ -1182,13 +1321,13 @@
 </head>
 <body>
 
-  <!-- Pastel Confetti Canvas -->
+  <!-- Pastel Confetti Canvas & Celebratory Toast -->
   <canvas id="confetti-canvas"></canvas>
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
 
-  <!-- Background Audio Element (Supports both kyun.mp3 and safarnama.mp3) -->
-  <audio id="bg-audio" loop preload="auto">
+  <!-- Background Audio Element (preload="metadata" so it never blocks image preloading) -->
+  <audio id="bg-audio" loop preload="metadata">
     <source src="audio/kyun.mp3" type="audio/mpeg" />
-    <source src="audio/safarnama.mp3" type="audio/mpeg" />
   </audio>
 
   <!-- Global Floating Music Pill (Top-Right Fixed) -->
@@ -1228,13 +1367,11 @@
 
       <!-- Hand-drawn Fairy Lights + Sparkling 2027 Badge -->
       <svg width="240" height="72" viewBox="0 0 240 72" fill="none" style="max-width:100%;">
-        <!-- Fairy lights string -->
         <path d="M10 14 Q120 34 230 14" stroke="#2D2A26" stroke-width="1.8" stroke-linecap="round"/>
         <circle cx="42" cy="21" r="4.5" fill="#FDE896" stroke="#2D2A26" stroke-width="1.5"/>
         <circle cx="84" cy="26" r="4.5" fill="#F7A1B5" stroke="#2D2A26" stroke-width="1.5"/>
         <circle cx="156" cy="26" r="4.5" fill="#B8EBD0" stroke="#2D2A26" stroke-width="1.5"/>
         <circle cx="198" cy="21" r="4.5" fill="#D7C4F3" stroke="#2D2A26" stroke-width="1.5"/>
-        <!-- Sparkling 2027 Emblem -->
         <rect x="86" y="34" width="68" height="32" rx="16" fill="#FDE896" stroke="#2D2A26" stroke-width="2"/>
         <text x="120" y="56" text-anchor="middle" font-family="Caveat, cursive" font-size="24" font-weight="700" fill="#2D2A26">2027</text>
       </svg>
@@ -1253,25 +1390,23 @@
        ========================================================================= -->
   <main id="view-hub" class="view active visible">
     <header class="hub-header">
-      <!-- Subtle Fairy Lights Garland -->
+      <!-- Glowing Fairy Lights SVG Banner -->
       <svg class="fairy-garland" viewBox="0 0 320 34" fill="none" aria-hidden="true">
         <path d="M8 8 Q160 32 312 8" stroke="#2D2A26" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.65"/>
-        <circle cx="54" cy="17" r="4" fill="#FDE896" stroke="#2D2A26" stroke-width="1.4"/>
-        <circle cx="114" cy="22" r="4" fill="#F7A1B5" stroke="#2D2A26" stroke-width="1.4"/>
-        <circle cx="206" cy="22" r="4" fill="#B8EBD0" stroke="#2D2A26" stroke-width="1.4"/>
-        <circle cx="266" cy="17" r="4" fill="#D7C4F3" stroke="#2D2A26" stroke-width="1.4"/>
+        <circle cx="54" cy="17" r="4.5" fill="#FDE896" stroke="#2D2A26" stroke-width="1.4"/>
+        <circle cx="114" cy="22" r="4.5" fill="#F7A1B5" stroke="#2D2A26" stroke-width="1.4"/>
+        <circle cx="206" cy="22" r="4.5" fill="#B8EBD0" stroke="#2D2A26" stroke-width="1.4"/>
+        <circle cx="266" cy="17" r="4.5" fill="#D7C4F3" stroke="#2D2A26" stroke-width="1.4"/>
       </svg>
 
-      <!-- Festive New Year 2027 Star/Sparkler Emblem (No Dental/Tooth Icon) -->
+      <!-- Festive New Year 2027 Sparkler Emblem -->
       <div class="hub-emblem-row" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
           <path d="M12 2L14 9.5L21.5 11.5L14 13.5L12 21L10 13.5L2.5 11.5L10 9.5L12 2Z" fill="#FDE896" stroke="#2D2A26" stroke-width="1.7"/>
         </svg>
 
         <svg class="hub-emblem-center" width="76" height="76" viewBox="0 0 80 80" fill="none">
-          <!-- Sparkler rays -->
           <path d="M40 6V14M40 66V74M6 40H14M66 40H74M16 16L22 22M58 58L64 64M64 16L58 22M22 58L16 64" stroke="#2D2A26" stroke-width="2" stroke-linecap="round"/>
-          <!-- Central 2027 star badge -->
           <circle cx="40" cy="40" r="24" fill="#FDE896" stroke="#2D2A26" stroke-width="2.2"/>
           <text x="40" y="47" text-anchor="middle" font-family="Caveat, cursive" font-size="23" font-weight="700" fill="#2D2A26">2027</text>
           <circle cx="60" cy="22" r="3.5" fill="#F7A1B5" stroke="#2D2A26" stroke-width="1.4"/>
@@ -1283,14 +1418,13 @@
         </svg>
       </div>
 
-      <h1 class="hub-title">Relive the Journey</h1>
-      <div><span class="hub-badge">2026 • Aarushi's sketchbook</span></div>
+      <h1 class="hub-title">Aarushi's 2026 Sketchbook ✨</h1>
+      <div><span class="hub-badge">Relive the Journey • 2026</span></div>
       <p class="hub-subtitle">Three pages, taped in with love. Tap one to open it.</p>
     </header>
 
     <!-- 3 Stacked Tilted Scrapbook Cards -->
     <div class="hub-cards">
-      <!-- Card 1: Blush Pink -->
       <button type="button" class="hub-card hub-card-1" onclick="openPage('highlights')">
         <span id="viewed-highlights" class="viewed-pill">Viewed ✓</span>
         <span class="hub-icon-box">
@@ -1306,7 +1440,6 @@
         </div>
       </button>
 
-      <!-- Card 2: Soft Mint -->
       <button type="button" class="hub-card hub-card-2" onclick="openPage('stress')">
         <span id="viewed-stress" class="viewed-pill">Viewed ✓</span>
         <span class="hub-icon-box">
@@ -1316,12 +1449,11 @@
           </svg>
         </span>
         <div>
-          <h2 class="hub-card-title">Leave 2026 Stress Behind</h2>
-          <p class="hub-card-sub">pop stress clouds • welcome 2027</p>
+          <h2 class="hub-card-title">Leave 2026 Stress Behind ✨</h2>
+          <p class="hub-card-sub">pop clouds • 2027 manifestation jar</p>
         </div>
       </button>
 
-      <!-- Card 3: Soft Lavender -->
       <button type="button" class="hub-card hub-card-3" onclick="openPage('note')">
         <span id="viewed-note" class="viewed-pill">Viewed ✓</span>
         <span class="hub-icon-box">
@@ -1331,7 +1463,7 @@
           </svg>
         </span>
         <div>
-          <h2 class="hub-card-title">2027 New Year Note</h2>
+          <h2 class="hub-card-title">A New Year Note for You 💌</h2>
           <p class="hub-card-sub">a sealed letter, just for you</p>
         </div>
       </button>
@@ -1385,9 +1517,9 @@
       <button type="button" class="btn-pill" onclick="goHub('stress')">← Back to Hub</button>
     </div>
     <p class="page-kicker">fresh start • good vibes only</p>
-    <h2 class="page-title">Leave 2026 Stress Behind</h2>
+    <h2 class="page-title">Leave 2026 Stress Behind ✨</h2>
 
-    <!-- Soft Mint Stress Clouds Card -->
+    <!-- Part A: Soft Mint Stress Clouds Card -->
     <div class="mint-card">
       <span class="washi washi-lavender" style="transform: translateX(-50%) rotate(2deg);"></span>
       <h3 class="card-heading">Pop the 2026 Stress Clouds</h3>
@@ -1425,7 +1557,7 @@
 
       <div id="sky-cleared" class="sky-cleared-banner">
         <span style="font-family:'Caveat', cursive; font-size:21px; font-weight:700; line-height:1.2;">
-          Sky cleared! Sirf sukoon bacha hai. Ready for 2027! ✨
+          All 2026 stress cleared! Ready for a peaceful, happy 2027! 🥂✨
         </span>
         <span class="sun-circle">☀️</span>
       </div>
@@ -1433,38 +1565,57 @@
       <button type="button" id="reset-clouds" class="reset-link" onclick="resetClouds()">Pop again ↺</button>
     </div>
 
-    <!-- 2027 Manifestation Jar Card -->
+    <!-- Part B: 2027 Manifestation Jar -->
     <div class="manifest-card">
       <span class="washi washi-pink"></span>
       <h3 class="card-heading">2027 Manifestation Jar ✨</h3>
-      <p class="card-desc">Tap to collect your wishes for the new year!</p>
+      <p class="card-desc">Tap stickers to drop your wishes into the jar, or add your own!</p>
 
       <div class="manifest-grid">
-        <button type="button" class="wish-chip" onclick="toggleWishChip(this, event)">3–4 Epic Trips 🚗</button>
-        <button type="button" class="wish-chip" onclick="toggleWishChip(this, event)">Ek Foreign Trip ✈️</button>
-        <button type="button" class="wish-chip" onclick="toggleWishChip(this, event)">Full Sukoon &amp; No Stress 🕊️</button>
-        <button type="button" class="wish-chip" onclick="toggleWishChip(this, event)">Best College Memories 🎓</button>
+        <button type="button" class="wish-chip" onclick="dropSticker(this, event)">3–4 Fun Trips 🚗</button>
+        <button type="button" class="wish-chip" onclick="dropSticker(this, event)">Foreign Trip ✈️</button>
+        <button type="button" class="wish-chip" onclick="dropSticker(this, event)">Best College Life 🎓</button>
+        <button type="button" class="wish-chip" onclick="dropSticker(this, event)">Zero Stress 🕊️</button>
+        <button type="button" class="wish-chip" onclick="dropSticker(this, event)">More Laughs &amp; Memories ✨</button>
+        <button type="button" class="wish-chip" onclick="dropSticker(this, event)">Good Vibes Only 🌈</button>
       </div>
 
-      <div id="manifest-done" class="manifest-done">All locked in for 2027! 🥂✨</div>
+      <!-- Glass Doodle Jar -->
+      <div class="jar-stage">
+        <div class="jar-lid"></div>
+        <div class="jar-neck"></div>
+        <div id="jar-body" class="jar-body">
+          <span id="jar-empty-hint" class="jar-empty-hint">Tap a wish to drop it in! ✨</span>
+        </div>
+      </div>
+
+      <!-- Custom 2027 Wish Input -->
+      <form class="custom-wish-form" onsubmit="addCustomWish(event)">
+        <input id="custom-wish-input" class="custom-wish-input" type="text" maxlength="42" placeholder="Write your own 2027 wish..." />
+        <button type="submit" class="btn-pill btn-yellow">Drop ✨</button>
+      </form>
     </div>
   </section>
 
   <!-- =========================================================================
-       5. PAGE 3: 2027 NEW YEAR NOTE
+       5. PAGE 3: A NEW YEAR NOTE FOR YOU
        ========================================================================= -->
   <section id="view-note" class="view">
     <div class="page-nav">
       <button type="button" class="btn-pill" onclick="goHub('note')">← Back to Hub</button>
     </div>
     <p class="page-kicker">sealed with love ✨</p>
-    <h2 class="page-title">2027 New Year Note</h2>
+    <h2 class="page-title">A New Year Note for You 💌</h2>
 
-    <!-- Interactive Tap-to-Open Pastel Envelope -->
+    <!-- Interactive Tap-to-Open Pastel Envelope with Wax Heart Seal -->
     <div id="envelope-wrap" class="envelope-wrap">
       <div id="envelope-box" class="envelope-box" onclick="openEnvelope(event)">
         <div class="envelope-flap"></div>
-        <div class="envelope-seal">⭐</div>
+        <div class="envelope-seal" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#FFF7F8" stroke="#2D2A26" stroke-width="1.8">
+            <path d="M12 20.5C12 20.5 3.5 14.8 3.5 8.8C3.5 5.8 5.8 3.5 8.5 3.5C10.3 3.5 11.4 4.5 12 5.6C12.6 4.5 13.7 3.5 15.5 3.5C18.2 3.5 20.5 5.8 20.5 8.8C20.5 14.8 12 20.5 12 20.5Z"/>
+          </svg>
+        </div>
       </div>
       <p class="envelope-hint">Tap to unseal your 2027 letter 💌</p>
     </div>
@@ -1486,7 +1637,7 @@
 
         <p>Once again, Happy New Year!! 🥂🎉<br />Koshish karte hain milne ki is saal 🤞🏻</p>
 
-        <!-- Small Hand-Drawn Sparkles Doodle (Bottom-Right) -->
+        <!-- Hand-Drawn Sparkles Doodle -->
         <svg class="letter-corner-doodle" width="44" height="34" viewBox="0 0 44 34" fill="none" aria-hidden="true">
           <path d="M24 4L26.5 13L35.5 15.5L26.5 18L24 27L21.5 18L12.5 15.5L21.5 13L24 4Z" fill="#FDE896" stroke="#2D2A26" stroke-width="1.6"/>
           <path d="M8 18L9.2 22L13.2 23.2L9.2 24.4L8 28.4L6.8 24.4L2.8 23.2L6.8 22L8 18Z" fill="#F7A1B5" stroke="#2D2A26" stroke-width="1.3"/>
@@ -1514,7 +1665,7 @@
 
   <script>
     /* =========================================================================
-       11 MILESTONES DATA (EXACT SERIAL ORDER & FILENAMES)
+       11 MILESTONES DATA (EXACT SERIAL ORDER & RELATIVE FILENAMES)
        ========================================================================= */
     const MILESTONES = [
       {
@@ -1545,7 +1696,7 @@
         caption: `Shehar ka naam roshan kiya — officially, on a totally-real hoarding. Your review: "Wtf is thiss." Iconic forever.`
       },
       {
-        date: "BDS Allotted",
+        date: "College Allotted",
         title: "College Mila!",
         media: "images/05_college_allotted.jpg",
         type: "image",
@@ -1619,6 +1770,30 @@
     ];
 
     /* =========================================================================
+       FAST BACKGROUND IMAGE PRELOADER (RUNS ON DOMContentLoaded)
+       ========================================================================= */
+    window.__preloadedImages = [];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const photoUrls = MILESTONES.filter((m) => m.type === "image").map((m) => m.media);
+      photoUrls.forEach((src) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.onerror = () => {
+          if (img.src.endsWith(".jpg") && !img.dataset.retried) {
+            img.dataset.retried = "1";
+            img.src = src.replace(/\.jpg$/i, ".jpeg");
+          }
+        };
+        img.src = src;
+        if (typeof img.decode === "function") {
+          img.decode().catch(() => {});
+        }
+        window.__preloadedImages.push(img);
+      });
+    });
+
+    /* =========================================================================
        APP STATE
        ========================================================================= */
     let currentView = "hub";
@@ -1634,6 +1809,7 @@
     const musicLabel = document.getElementById("music-label");
 
     let audioPlaying = false;
+    let userManuallyMuted = false;
     let resumeAfterVideo = false;
 
     function updateMusicUI() {
@@ -1643,7 +1819,7 @@
 
     function playBgAudio() {
       try {
-        bgAudio.volume = 0.35;
+        bgAudio.volume = 0.30;
         const p = bgAudio.play();
         if (p !== undefined) {
           p.then(() => {
@@ -1663,10 +1839,12 @@
     function toggleAudio() {
       resumeAfterVideo = false;
       if (audioPlaying) {
+        userManuallyMuted = true;
         try { bgAudio.pause(); } catch (e) {}
         audioPlaying = false;
         updateMusicUI();
       } else {
+        userManuallyMuted = false;
         playBgAudio();
       }
     }
@@ -1703,7 +1881,7 @@
     function onVideoStopped(e) {
       if (e.target && e.target.tagName === "VIDEO") {
         setTimeout(() => {
-          if (resumeAfterVideo && !isAnyVideoPlaying()) {
+          if (resumeAfterVideo && !userManuallyMuted && !isAnyVideoPlaying()) {
             resumeAfterVideo = false;
             playBgAudio();
           }
@@ -1715,13 +1893,25 @@
     document.addEventListener("ended", onVideoStopped, true);
 
     /* =========================================================================
+       TOAST NOTIFICATION HELPER
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast-banner");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    /* =========================================================================
        OPENING OVERLAY & VIEW NAVIGATION
        ========================================================================= */
     function openSketchbook(e) {
       if (e) spawnSparks(e.clientX, e.clientY, 10);
       fireConfetti(70);
       document.getElementById("opening-overlay").classList.add("lifted");
-      if (!audioPlaying) playBgAudio();
+      if (!audioPlaying && !userManuallyMuted) playBgAudio();
     }
 
     function openPage(page) {
@@ -1764,7 +1954,7 @@
     }
 
     /* =========================================================================
-       PAGE 1: HIGHLIGHTS POLAROID BUILDER
+       PAGE 1: HIGHLIGHTS POLAROID BUILDER (SHIMMER + .jpg -> .jpeg FALLBACK)
        ========================================================================= */
     function buildPolaroid(item, idx) {
       const card = document.createElement("article");
@@ -1773,11 +1963,11 @@
       const isVideo = item.type === "video";
       card.innerHTML = `
         <span class="washi ${item.tape}"></span>
-        <div class="media-box">
+        <div class="media-box ${isVideo ? "loaded" : ""}">
           ${isVideo ? `<span class="video-badge">🎬 Video Memory</span>` : ""}
           ${isVideo
             ? `<video src="${item.media}" controls playsinline preload="metadata"></video>`
-            : `<img src="${item.media}" alt="${item.title}" loading="lazy" />
+            : `<img src="${item.media}" alt="${item.title}" decoding="async" />
                <button type="button" class="zoom-btn" aria-label="Zoom photo">
                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2D2A26" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                    <circle cx="11" cy="11" r="8"></circle>
@@ -1789,7 +1979,7 @@
           }
           <div class="media-fallback">
             <span style="font-size:32px;">${isVideo ? "🎬" : "📸"}</span>
-            <p style="margin:6px 0 0; font-size:13px; color:#635D55;">Place your ${isVideo ? "video" : "photo"} here:</p>
+            <p style="margin:6px 0 0; font-size:13px; color:#635D55;">Scrapbook memory coming soon:</p>
             <span class="fallback-pill">${item.media}</span>
           </div>
         </div>
@@ -1800,7 +1990,9 @@
         </div>
       `;
 
+      const mediaBox = card.querySelector(".media-box");
       const fallback = card.querySelector(".media-fallback");
+
       if (isVideo) {
         const vid = card.querySelector("video");
         vid.addEventListener("error", () => {
@@ -1810,13 +2002,33 @@
       } else {
         const img = card.querySelector("img");
         const zoomBtn = card.querySelector(".zoom-btn");
+
+        const markLoaded = () => {
+          mediaBox.classList.add("loaded");
+          img.classList.add("is-loaded");
+        };
+
+        img.addEventListener("load", markLoaded);
+        if (img.complete && img.naturalWidth > 0) {
+          markLoaded();
+        }
+
+        // Graceful onerror: try .jpeg automatically before showing fallback
         img.addEventListener("error", () => {
+          if (!img.dataset.retriedJpeg && /\.jpg$/i.test(item.media)) {
+            img.dataset.retriedJpeg = "1";
+            img.src = item.media.replace(/\.jpg$/i, ".jpeg");
+            return;
+          }
+          mediaBox.classList.add("loaded");
           img.style.display = "none";
           zoomBtn.style.display = "none";
           fallback.classList.add("show");
         });
-        zoomBtn.addEventListener("click", () => openLightbox(item.media, `${item.date} — ${item.title}`));
-        img.addEventListener("click", () => openLightbox(item.media, `${item.date} — ${item.title}`));
+
+        const triggerZoom = () => openLightbox(img.currentSrc || img.src, `${item.date} — ${item.title}`);
+        zoomBtn.addEventListener("click", triggerZoom);
+        img.addEventListener("click", triggerZoom);
       }
 
       return card;
@@ -1953,17 +2165,46 @@
       document.getElementById("reset-clouds").classList.remove("show");
     }
 
-    function toggleWishChip(btn, e) {
-      if (btn.classList.contains("collected")) return;
-      btn.classList.add("collected");
-      btn.textContent = `✓ ${btn.textContent}`;
-      if (e) spawnSparks(e.clientX, e.clientY, 7);
+    const JAR_COLORS = ["#FCD5DF", "#B8EBD0", "#D7C4F3", "#FDE896"];
+    let jarCount = 0;
 
-      const allCollected = Array.from(document.querySelectorAll(".wish-chip")).every((c) => c.classList.contains("collected"));
-      if (allCollected) {
-        document.getElementById("manifest-done").classList.add("show");
-        fireConfetti(50);
+    function addNoteToJar(text, e) {
+      const jarBody = document.getElementById("jar-body");
+      const hint = document.getElementById("jar-empty-hint");
+      if (hint) hint.style.display = "none";
+
+      const note = document.createElement("span");
+      note.className = "jar-note";
+      note.textContent = text;
+      note.style.background = JAR_COLORS[jarCount % JAR_COLORS.length];
+      note.style.setProperty("--jar-rot", `${(Math.random() - 0.5) * 8}deg`);
+      jarBody.appendChild(note);
+      jarCount++;
+
+      if (e && e.clientX) spawnSparks(e.clientX, e.clientY, 7);
+      if (jarCount === 6) {
+        fireConfetti(45);
+        showToast("2027 Jar is glowing with good vibes! ✨");
       }
+    }
+
+    function dropSticker(btn, e) {
+      if (btn.classList.contains("collected")) return;
+      const label = btn.textContent.trim();
+      btn.classList.add("collected");
+      btn.textContent = `✓ ${label}`;
+      addNoteToJar(label, e);
+    }
+
+    function addCustomWish(e) {
+      e.preventDefault();
+      const input = document.getElementById("custom-wish-input");
+      const val = input.value.trim();
+      if (!val) return;
+      addNoteToJar(`${val} ✨`);
+      input.value = "";
+      fireConfetti(28);
+      showToast("Wish dropped into your 2027 jar! 🌟");
     }
 
     /* =========================================================================
@@ -1983,9 +2224,9 @@
 
     function celebrate2027(e) {
       if (e) spawnSparks(e.clientX, e.clientY, 12);
-      fireConfetti(80);
-      setTimeout(() => fireConfetti(50), 260);
-      document.getElementById("cheers-btn").textContent = "Happy New Year 2027! 🎆✨ (Tap for more confetti!)";
+      fireConfetti(85);
+      setTimeout(() => fireConfetti(55), 260);
+      showToast("Cheers to an amazing 2027, Aarushi! 🥂✨");
     }
 
     /* =========================================================================
