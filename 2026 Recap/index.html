@@ -219,6 +219,9 @@
       line-height: 1;
       padding-top: 1px;
       white-space: nowrap;
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .music-bars {
@@ -319,7 +322,7 @@
       gap: 10px;
       padding: 10px 0 12px;
       margin-bottom: 6px;
-      padding-right: 128px; /* Room for fixed music pill */
+      padding-right: 146px; /* Room for fixed music pill */
       background: linear-gradient(180deg, rgba(253, 251, 247, 0.96) 72%, rgba(253, 251, 247, 0) 100%);
       backdrop-filter: blur(4px);
     }
@@ -372,7 +375,7 @@
     }
 
     /* =========================================================================
-       1. OPENING NEW YEAR 2027 POP-UP OVERLAY
+       1. 6.5-SECOND ANIMATED NEW YEAR 2027 OPENING SEQUENCE
        ========================================================================= */
     .opening-overlay {
       position: fixed;
@@ -397,15 +400,21 @@
     .opening-card {
       position: relative;
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
+      min-height: 318px;
       background: var(--white);
       border: var(--border);
       border-radius: 18px;
-      padding: 36px 24px 28px;
+      padding: 34px 24px 30px;
       text-align: center;
       box-shadow: var(--shadow-card);
       transform: rotate(-1.2deg) scale(0.92);
       opacity: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
       transition: transform 0.6s var(--spring), opacity 0.45s ease;
     }
 
@@ -416,23 +425,92 @@
 
     .opening-heading {
       font-family: 'Caveat', cursive;
-      font-size: 36px;
+      font-size: 38px;
       font-weight: 700;
-      line-height: 1.12;
-      margin: 12px 0 8px;
+      line-height: 1.1;
+      margin: 10px 0 8px;
     }
 
     .opening-sub {
       font-size: 14.5px;
       color: var(--ink-soft);
-      margin: 0 0 24px;
+      margin: 0 0 22px;
       line-height: 1.55;
     }
 
     .opening-doodle-float {
       position: absolute;
       pointer-events: none;
-      animation: twinkle 2.4s ease-in-out infinite;
+      animation: twinkle 2.2s ease-in-out infinite;
+    }
+
+    .intro-stage-box {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: popIn 0.48s var(--spring);
+    }
+
+    .intro-stage-box.active {
+      display: flex;
+    }
+
+    .intro-skip-btn {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: transparent;
+      border: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: none;
+      z-index: 8;
+    }
+
+    .intro-skip-btn.show {
+      display: inline-block;
+    }
+
+    .intro-skip-btn:hover {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    .intro-progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: rgba(45, 42, 38, 0.08);
+      overflow: hidden;
+      display: none;
+    }
+
+    .intro-progress-track.show {
+      display: block;
+    }
+
+    .intro-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink-deep), var(--gold), var(--mint));
+    }
+
+    .intro-progress-fill.running {
+      width: 100%;
+      transition: width 6.5s linear;
+    }
+
+    .fairy-bulb-anim {
+      animation: twinkle 1.5s ease-in-out infinite;
     }
 
     /* =========================================================================
@@ -593,13 +671,40 @@
       animation: popIn 0.3s var(--spring);
     }
 
-    .hub-footer {
+    .hub-footer-wrap {
       text-align: center;
       margin-top: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hub-footer {
+      margin: 0;
       font-family: 'Caveat', cursive;
       font-size: 21px;
       font-style: italic;
       color: var(--ink-soft);
+    }
+
+    .replay-intro-btn {
+      background: transparent;
+      border: 1.5px dashed rgba(45, 42, 38, 0.35);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .replay-intro-btn:hover {
+      background: var(--yellow);
+      color: var(--ink);
+      border-style: solid;
     }
 
     /* =========================================================================
@@ -1472,11 +1577,9 @@
   <canvas id="confetti-canvas"></canvas>
   <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
 
-  <!-- Single Background Audio (preload="none" so it NEVER steals image bandwidth on load) -->
-  <audio id="bg-audio" loop preload="none">
-    <source src="audio/kyun.mp3" type="audio/mpeg" />
-    <source src="kyun.mp3" type="audio/mpeg" />
-  </audio>
+  <!-- Dual-Deck Crossfading Audio Elements (preload="none" so images always load first) -->
+  <audio id="audio-deck-a" loop preload="none" playsinline></audio>
+  <audio id="audio-deck-b" loop preload="none" playsinline></audio>
 
   <!-- Global Floating Music Pill -->
   <button type="button" id="music-pill" class="music-pill" onclick="toggleAudio()" aria-label="Toggle background music">
@@ -1493,39 +1596,79 @@
         <span class="music-bar"></span>
       </span>
     </span>
-    <span id="music-label" class="music-label">Kyon • Muted</span>
+    <span id="music-label" class="music-label">Paused • Tap</span>
   </button>
 
   <!-- =========================================================================
-       1. OPENING ANIMATION & POSTCARD POP-UP
+       1. 6.5-SECOND ANIMATED NEW YEAR 2027 OPENING SEQUENCE
        ========================================================================= -->
   <div id="opening-overlay" class="opening-overlay" role="dialog" aria-modal="true" aria-labelledby="opening-title">
     <div id="opening-card" class="opening-card">
       <span class="washi washi-pink"></span>
 
-      <svg class="opening-doodle-float" style="top:16px; left:18px;" width="20" height="20" viewBox="0 0 24 24" fill="none">
+      <button type="button" id="intro-skip-btn" class="intro-skip-btn" onclick="skipOpeningAnimation()">Skip ⏭</button>
+
+      <svg class="opening-doodle-float" style="top:16px; left:18px;" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M12 2L14 9.5L21.5 11.5L14 13.5L12 21L10 13.5L2.5 11.5L10 9.5L12 2Z" fill="#FFF3B0" stroke="#2D2A26" stroke-width="1.6"/>
       </svg>
-      <svg class="opening-doodle-float" style="top:20px; right:20px; animation-delay:-1s;" width="16" height="16" viewBox="0 0 24 24" fill="none">
+      <svg class="opening-doodle-float" style="bottom:20px; right:20px; animation-delay:-1s;" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M12 2L14 9.5L21.5 11.5L14 13.5L12 21L10 13.5L2.5 11.5L10 9.5L12 2Z" fill="#FADADD" stroke="#2D2A26" stroke-width="1.6"/>
       </svg>
 
-      <svg width="240" height="72" viewBox="0 0 240 72" fill="none" style="max-width:100%;">
-        <path d="M10 14 Q120 34 230 14" stroke="#2D2A26" stroke-width="1.8" stroke-linecap="round"/>
-        <circle cx="42" cy="21" r="4.5" fill="#F6D365" stroke="#2D2A26" stroke-width="1.5"/>
-        <circle cx="84" cy="26" r="4.5" fill="#FADADD" stroke="#2D2A26" stroke-width="1.5"/>
-        <circle cx="156" cy="26" r="4.5" fill="#D4F3E5" stroke="#2D2A26" stroke-width="1.5"/>
-        <circle cx="198" cy="21" r="4.5" fill="#E6E0F8" stroke="#2D2A26" stroke-width="1.5"/>
-        <rect x="86" y="34" width="68" height="32" rx="16" fill="#FFF3B0" stroke="#2D2A26" stroke-width="2"/>
-        <text x="120" y="56" text-anchor="middle" font-family="Caveat, cursive" font-size="24" font-weight="700" fill="#2D2A26">2027</text>
-      </svg>
+      <!-- Stage 0: Sealed Cozy Cover Card -->
+      <div id="intro-stage-cover" class="intro-stage-box active">
+        <svg width="240" height="72" viewBox="0 0 240 72" fill="none" style="max-width:100%;" aria-hidden="true">
+          <path d="M10 14 Q120 34 230 14" stroke="#2D2A26" stroke-width="1.8" stroke-linecap="round"/>
+          <circle class="fairy-bulb-anim" cx="42" cy="21" r="4.5" fill="#F6D365" stroke="#2D2A26" stroke-width="1.5"/>
+          <circle class="fairy-bulb-anim" style="animation-delay:0.3s;" cx="84" cy="26" r="4.5" fill="#FADADD" stroke="#2D2A26" stroke-width="1.5"/>
+          <circle class="fairy-bulb-anim" style="animation-delay:0.6s;" cx="156" cy="26" r="4.5" fill="#D4F3E5" stroke="#2D2A26" stroke-width="1.5"/>
+          <circle class="fairy-bulb-anim" style="animation-delay:0.9s;" cx="198" cy="21" r="4.5" fill="#E6E0F8" stroke="#2D2A26" stroke-width="1.5"/>
+          <rect x="68" y="34" width="104" height="32" rx="16" fill="#FFF3B0" stroke="#2D2A26" stroke-width="2"/>
+          <text x="120" y="55" text-anchor="middle" font-family="Caveat, cursive" font-size="22" font-weight="700" fill="#2D2A26">2026 → 2027</text>
+        </svg>
 
-      <h1 id="opening-title" class="opening-heading">Wishing You a Very Happy New Year, Aarushi! ✨</h1>
-      <p class="opening-sub">Let's revisit your 2026 — one memory at a time.</p>
+        <h1 id="opening-title" class="opening-heading">For Aarushi • 2026 → 2027</h1>
+        <p class="opening-sub">A cozy little sketchbook packed with your year's best memories.</p>
 
-      <button type="button" class="btn-pill btn-yellow" style="padding:11px 22px; font-size:14.5px;" onclick="openSketchbook(event)">
-        Open Sketchbook &amp; Start 🎉
-      </button>
+        <button type="button" class="btn-pill btn-yellow" style="padding:11px 22px; font-size:14.5px;" onclick="startOpeningAnimation(event)">
+          Tap to Unwrap 2027 ✨
+        </button>
+      </div>
+
+      <!-- Stage 1 (0.0s - 1.8s): Goodbye 2026 -->
+      <div id="intro-stage-1" class="intro-stage-box">
+        <svg width="240" height="44" viewBox="0 0 240 44" fill="none" style="max-width:100%; margin-bottom:8px;" aria-hidden="true">
+          <path d="M10 12 Q120 34 230 12" stroke="#2D2A26" stroke-width="1.8" stroke-linecap="round"/>
+          <circle class="fairy-bulb-anim" cx="46" cy="20" r="4.5" fill="#F6D365" stroke="#2D2A26" stroke-width="1.5"/>
+          <circle class="fairy-bulb-anim" style="animation-delay:0.35s;" cx="96" cy="26" r="4.5" fill="#FADADD" stroke="#2D2A26" stroke-width="1.5"/>
+          <circle class="fairy-bulb-anim" style="animation-delay:0.7s;" cx="144" cy="26" r="4.5" fill="#D4F3E5" stroke="#2D2A26" stroke-width="1.5"/>
+          <circle class="fairy-bulb-anim" style="animation-delay:1.05s;" cx="194" cy="20" r="4.5" fill="#E6E0F8" stroke="#2D2A26" stroke-width="1.5"/>
+        </svg>
+        <h2 class="opening-heading" style="font-size:44px; margin-bottom:6px;">Goodbye 2026...</h2>
+        <p class="opening-sub" style="margin-bottom:0;">Every late night, every milestone, every memory.</p>
+      </div>
+
+      <!-- Stage 2 (1.8s - 5.2s): Happy New Year 2027, Aarushi! -->
+      <div id="intro-stage-2" class="intro-stage-box">
+        <svg class="hub-emblem-center" width="76" height="76" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+          <path d="M40 6V14M40 66V74M6 40H14M66 40H74M16 16L22 22M58 58L64 64M64 16L58 22M22 58L16 64" stroke="#2D2A26" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="40" cy="40" r="24" fill="#FFF3B0" stroke="#2D2A26" stroke-width="2.2"/>
+          <text x="40" y="47" text-anchor="middle" font-family="Caveat, cursive" font-size="23" font-weight="700" fill="#2D2A26">2027</text>
+        </svg>
+        <h2 class="opening-heading" style="font-size:42px; margin:12px 0 4px;">Happy New Year 2027,<br />Aarushi! ✨</h2>
+      </div>
+
+      <!-- Stage 3 (5.2s - 6.5s): Revisit your year -->
+      <div id="intro-stage-3" class="intro-stage-box">
+        <p class="font-hand" style="font-size:34px; font-weight:700; line-height:1.2; margin:0;">
+          Let's revisit your year —<br />one page at a time 💛
+        </p>
+      </div>
+
+      <!-- 6.5-second pastel progress bar -->
+      <div id="intro-progress-track" class="intro-progress-track" aria-hidden="true">
+        <div id="intro-progress-fill" class="intro-progress-fill"></div>
+      </div>
     </div>
   </div>
 
@@ -1626,7 +1769,10 @@
       </button>
     </div>
 
-    <p id="hub-footer" class="hub-footer">Open all four pages to complete the sketchbook ✨</p>
+    <div class="hub-footer-wrap">
+      <p id="hub-footer" class="hub-footer">Open all four pages to complete the sketchbook ✨</p>
+      <button type="button" class="replay-intro-btn" onclick="replayIntro(event)">Replay Intro ↺</button>
+    </div>
   </main>
 
   <!-- =========================================================================
@@ -1680,7 +1826,7 @@
   </section>
 
   <!-- =========================================================================
-       4. SECTION 2 — RANDOM SNAPS & NOTES (NEW SECTION)
+       4. SECTION 2 — RANDOM SNAPS & NOTES
        ========================================================================= -->
   <section id="view-snaps" class="view has-sticky">
     <div class="sticky-bar">
@@ -1961,7 +2107,7 @@
 
   <script>
     /* =========================================================================
-       11 MILESTONES DATA (EXACT SERIAL ORDER)
+       11 MILESTONES DATA (EXACT SERIAL ORDER & EXACT FILENAMES)
        ========================================================================= */
     const MILESTONES = [
       {
@@ -2068,9 +2214,9 @@
     /* =========================================================================
        SMART ASSET RESOLVER & 2-PHASE PRIORITY IMAGE PRELOADER
        ========================================================================= */
-    const resolvedCache = new Map();   // key -> working URL or null (missing)
-    const pendingLoads = new Map();    // key -> Promise<string|null>
-    window.__preloadedRefs = [];       // Keep image references warm in memory
+    const resolvedCache = new Map();
+    const pendingLoads = new Map();
+    window.__preloadedRefs = [];
 
     function getCandidates(basePath) {
       if (basePath === "images/11_dec9_coordinator.jpg") {
@@ -2127,7 +2273,6 @@
       return promise;
     }
 
-    // Batched concurrency runner for Phase 2 (concurrency = 4)
     async function preloadBatch(paths, concurrency = 4) {
       let cursor = 0;
       async function worker() {
@@ -2140,7 +2285,6 @@
       await Promise.all(workers);
     }
 
-    // Start Phase 1 & Phase 2 immediately on DOMContentLoaded while user reads opening postcard
     document.addEventListener("DOMContentLoaded", () => {
       const phase1Paths = [
         ...MILESTONES.filter((m) => m.type === "image").map((m) => m.media),
@@ -2166,53 +2310,194 @@
 
     let snapOrder = Array.from({ length: 19 }, (_, i) => i + 1);
     let snapsInitialized = false;
-    let visibleSnapItems = []; // For lightbox prev/next navigation
+    let visibleSnapItems = [];
 
     /* =========================================================================
-       SINGLE BACKGROUND AUDIO ENGINE + SMART VIDEO AUTO-PAUSE / AUTO-RESUME
+       BULLETPROOF 6-TRACK DUAL-DECK CROSSFADING AUDIO ENGINE
        ========================================================================= */
-    const bgAudio = document.getElementById("bg-audio");
+    const TRACKS = {
+      opening:    { src: "audio/dilruba.mp3",  label: "Dilruba" },
+      hub:        { src: "audio/barfi.mp3",    label: "Barfi Theme" },
+      highlights: { src: "audio/journey.mp3",  label: "Journey Song" },
+      snaps:      { src: "audio/sham.mp3",     label: "Sham" },
+      stress:     { src: "audio/aashiyan.mp3", label: "Aashiyan" },
+      note:       { src: "audio/tenusang.mp3", label: "Tenu Sang Rakhna" }
+    };
+
+    // Tiny silent WAV URI used strictly to unlock the inactive deck on Safari/iOS
+    const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+    const deckA = document.getElementById("audio-deck-a");
+    const deckB = document.getElementById("audio-deck-b");
     const musicPill = document.getElementById("music-pill");
     const musicLabel = document.getElementById("music-label");
 
+    const TARGET_VOL = 0.35;
+    const FADE_MS = 800;
+
+    let activeDeck = deckA;
+    let inactiveDeck = deckB;
+    let activeTrackKey = "opening";
     let audioPlaying = false;
     let userManuallyMuted = false;
     let resumeAfterVideo = false;
+    let decksUnlocked = false;
+    const deckFadeTimers = new WeakMap();
 
-    function updateMusicUI() {
-      musicPill.classList.toggle("playing", audioPlaying);
-      musicLabel.textContent = audioPlaying ? "Kyon • Barfi" : "Kyon • Muted";
+    function cancelFade(deck) {
+      const id = deckFadeTimers.get(deck);
+      if (id) {
+        clearInterval(id);
+        deckFadeTimers.delete(deck);
+      }
     }
 
-    function playBgAudio() {
+    function fadeDeck(deck, toVol, durationMs, onComplete) {
+      cancelFade(deck);
+      const startVol = typeof deck.volume === "number" ? deck.volume : 0;
+      const steps = Math.max(1, Math.round(durationMs / 40));
+      let step = 0;
+
+      const timer = setInterval(() => {
+        step++;
+        const ratio = Math.min(1, step / steps);
+        const nextVol = startVol + (toVol - startVol) * ratio;
+        try { deck.volume = Math.max(0, Math.min(1, nextVol)); } catch (e) {}
+
+        if (step >= steps) {
+          cancelFade(deck);
+          if (onComplete) onComplete();
+        }
+      }, 40);
+
+      deckFadeTimers.set(deck, timer);
+    }
+
+    function updateMusicUI() {
+      const trackInfo = TRACKS[activeTrackKey] || TRACKS.hub;
+      musicPill.classList.toggle("playing", audioPlaying);
+      if (userManuallyMuted) {
+        musicLabel.textContent = "Muted";
+      } else if (audioPlaying) {
+        musicLabel.textContent = trackInfo.label;
+      } else {
+        musicLabel.textContent = "Paused • Tap";
+      }
+    }
+
+    // Must be called synchronously inside a user tap handler
+    function unlockBothDecks() {
+      if (decksUnlocked) return;
+      decksUnlocked = true;
       try {
-        bgAudio.volume = 0.30;
-        const p = bgAudio.play();
-        if (p !== undefined) {
+        inactiveDeck.muted = true;
+        inactiveDeck.src = SILENT_WAV;
+        const p = inactiveDeck.play();
+        if (p && typeof p.then === "function") {
           p.then(() => {
+            try {
+              inactiveDeck.pause();
+              inactiveDeck.currentTime = 0;
+              inactiveDeck.muted = false;
+            } catch (e) {}
+          }).catch(() => {
+            inactiveDeck.muted = false;
+          });
+        } else {
+          inactiveDeck.pause();
+          inactiveDeck.muted = false;
+        }
+      } catch (e) {
+        inactiveDeck.muted = false;
+      }
+    }
+
+    // Synchronously switches & crossfades to the requested track
+    function switchTrack(trackKey, forceRestart = false) {
+      const info = TRACKS[trackKey];
+      if (!info) return;
+
+      const sameTrack = activeTrackKey === trackKey;
+      activeTrackKey = trackKey;
+
+      if (userManuallyMuted) {
+        updateMusicUI();
+        return;
+      }
+
+      if (sameTrack && audioPlaying && !forceRestart && !activeDeck.paused) {
+        updateMusicUI();
+        return;
+      }
+
+      const outgoing = activeDeck;
+      const incoming = inactiveDeck;
+
+      // Cancel any in-flight fades so rapid taps never overlap two tracks
+      cancelFade(outgoing);
+      cancelFade(incoming);
+
+      // Fade out outgoing deck cleanly
+      if (!outgoing.paused) {
+        fadeDeck(outgoing, 0, FADE_MS, () => {
+          try { outgoing.pause(); } catch (e) {}
+        });
+      }
+
+      // Prepare & play incoming deck synchronously
+      try {
+        incoming.muted = false;
+        incoming.volume = 0;
+        if (incoming.getAttribute("src") !== info.src) {
+          incoming.src = info.src;
+          incoming.load();
+        } else if (forceRestart) {
+          incoming.currentTime = 0;
+        }
+
+        const playPromise = incoming.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise.then(() => {
             audioPlaying = true;
             updateMusicUI();
+            fadeDeck(incoming, TARGET_VOL, FADE_MS);
           }).catch(() => {
             audioPlaying = false;
             updateMusicUI();
           });
+        } else {
+          audioPlaying = true;
+          updateMusicUI();
+          fadeDeck(incoming, TARGET_VOL, FADE_MS);
         }
       } catch (e) {
         audioPlaying = false;
         updateMusicUI();
       }
+
+      // Swap deck roles
+      activeDeck = incoming;
+      inactiveDeck = outgoing;
+      updateMusicUI();
     }
 
     function toggleAudio() {
+      unlockBothDecks();
       resumeAfterVideo = false;
+
       if (audioPlaying) {
         userManuallyMuted = true;
-        try { bgAudio.pause(); } catch (e) {}
+        cancelFade(activeDeck);
+        cancelFade(inactiveDeck);
+        fadeDeck(activeDeck, 0, 260, () => {
+          try { activeDeck.pause(); } catch (e) {}
+        });
+        try { inactiveDeck.pause(); } catch (e) {}
         audioPlaying = false;
         updateMusicUI();
       } else {
         userManuallyMuted = false;
-        playBgAudio();
+        switchTrack(activeTrackKey || currentView || "hub", false);
       }
     }
 
@@ -2228,6 +2513,7 @@
       });
     }
 
+    // Smart Video Auto-Pause / Auto-Resume
     document.addEventListener("play", (e) => {
       if (e.target && e.target.tagName === "VIDEO") {
         document.querySelectorAll("video").forEach((v) => {
@@ -2237,7 +2523,10 @@
         });
         if (audioPlaying) {
           resumeAfterVideo = true;
-          try { bgAudio.pause(); } catch (err) {}
+          cancelFade(activeDeck);
+          fadeDeck(activeDeck, 0, 280, () => {
+            try { activeDeck.pause(); } catch (err) {}
+          });
           audioPlaying = false;
           updateMusicUI();
         }
@@ -2249,7 +2538,17 @@
         setTimeout(() => {
           if (resumeAfterVideo && !userManuallyMuted && !isAnyVideoPlaying()) {
             resumeAfterVideo = false;
-            playBgAudio();
+            try {
+              activeDeck.volume = 0;
+              const p = activeDeck.play();
+              if (p && typeof p.then === "function") {
+                p.then(() => {
+                  audioPlaying = true;
+                  updateMusicUI();
+                  fadeDeck(activeDeck, TARGET_VOL, 600);
+                }).catch(() => {});
+              }
+            } catch (err) {}
           }
         }, 120);
       }
@@ -2257,6 +2556,81 @@
 
     document.addEventListener("pause", onVideoStopped, true);
     document.addEventListener("ended", onVideoStopped, true);
+
+    /* =========================================================================
+       6.5-SECOND OPENING ANIMATION SEQUENCE
+       ========================================================================= */
+    let introTimers = [];
+
+    function clearIntroTimers() {
+      introTimers.forEach((t) => clearTimeout(t));
+      introTimers = [];
+    }
+
+    function setIntroStage(stageId) {
+      ["intro-stage-cover", "intro-stage-1", "intro-stage-2", "intro-stage-3"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("active", id === stageId);
+      });
+    }
+
+    function startOpeningAnimation(e) {
+      clearIntroTimers();
+      if (e && e.clientX) spawnSparks(e.clientX, e.clientY, 10);
+
+      // Synchronously unlock BOTH decks and start audio/dilruba.mp3 inside the click gesture
+      unlockBothDecks();
+      userManuallyMuted = false;
+      switchTrack("opening", true);
+
+      // Show skip link & animate 6.5s pastel progress bar
+      document.getElementById("intro-skip-btn").classList.add("show");
+      const track = document.getElementById("intro-progress-track");
+      const fill = document.getElementById("intro-progress-fill");
+      track.classList.add("show");
+      fill.classList.remove("running");
+      void fill.offsetWidth; // Force reflow so replay restarts cleanly
+      fill.classList.add("running");
+
+      // Stage 1 (0.0s - 1.8s): Goodbye 2026...
+      setIntroStage("intro-stage-1");
+      fireConfetti(35);
+
+      // Stage 2 (1.8s - 5.2s): Happy New Year 2027, Aarushi! (held 3.4s)
+      introTimers.push(setTimeout(() => {
+        setIntroStage("intro-stage-2");
+        fireConfetti(75);
+      }, 1800));
+
+      // Stage 3 (5.2s - 6.5s): Let's revisit your year
+      introTimers.push(setTimeout(() => {
+        setIntroStage("intro-stage-3");
+      }, 5200));
+
+      // End at 6.5s: Lift overlay to reveal 4-card Hub & crossfade dilruba -> barfi
+      introTimers.push(setTimeout(() => {
+        finishOpeningAnimation();
+      }, 6500));
+    }
+
+    function finishOpeningAnimation() {
+      clearIntroTimers();
+      document.getElementById("opening-overlay").classList.add("lifted");
+      switchTrack("hub", false);
+    }
+
+    function skipOpeningAnimation() {
+      finishOpeningAnimation();
+    }
+
+    function replayIntro(e) {
+      pauseAllVideos();
+      const overlay = document.getElementById("opening-overlay");
+      const card = document.getElementById("opening-card");
+      overlay.classList.remove("lifted");
+      card.classList.add("entered");
+      startOpeningAnimation(e);
+    }
 
     /* =========================================================================
        TOAST HELPER
@@ -2271,7 +2645,7 @@
     }
 
     /* =========================================================================
-       NAVIGATION & CONTINUOUS FLOW
+       NAVIGATION & CONTINUOUS FLOW (SYNCHRONOUS TRACK SWITCHING)
        ========================================================================= */
     function markVisited(page) {
       if (page && visited.hasOwnProperty(page)) {
@@ -2284,15 +2658,12 @@
       }
     }
 
-    function openSketchbook(e) {
-      if (e) spawnSparks(e.clientX, e.clientY, 10);
-      fireConfetti(70);
-      document.getElementById("opening-overlay").classList.add("lifted");
-      if (!audioPlaying && !userManuallyMuted) playBgAudio();
-    }
-
     function openPage(page, fromPage = null) {
       pauseAllVideos();
+      // Trigger track change synchronously inside the click handler (never inside setTimeout!)
+      unlockBothDecks();
+      switchTrack(page, false);
+
       if (fromPage) markVisited(fromPage);
       switchView(page);
 
@@ -2312,6 +2683,10 @@
 
     function goHub(fromPage) {
       pauseAllVideos();
+      // Trigger Barfi Theme synchronously inside the click handler
+      unlockBothDecks();
+      switchTrack("hub", false);
+
       if (fromPage) markVisited(fromPage);
       switchView("hub");
     }
@@ -2518,7 +2893,6 @@
 
         resolveImage(basePath, false).then((url) => {
           if (!url) {
-            // Auto-hide missing snap cleanly so zero broken placeholders ever show
             card.style.display = "none";
             return;
           }
