@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Relive the Journey • 2026</title>
 
-  <!-- Google Fonts: Caveat (Handwritten) & Plus Jakarta Sans (Clean Body) -->
+  <!-- Google Fonts: Caveat (Handwritten) & Plus Jakarta Sans (Clean UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -39,6 +39,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* CRITICAL MOBILE STICKY FIX: overflow-x: clip preserves position: sticky */
     html, body {
       margin: 0;
       padding: 0;
@@ -48,7 +49,7 @@
       background-size: 22px 22px;
       color: var(--ink);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -170,11 +171,11 @@
     }
 
     /* =========================================================================
-       GLOBAL FLOATING MUSIC PILL (TOP-RIGHT FIXED)
+       GLOBAL FLOATING MUSIC PILL (SITS CLEANLY INSIDE STICKY BAR LANE)
        ========================================================================= */
     .music-pill {
       position: fixed;
-      top: 12px;
+      top: 9px;
       right: 12px;
       z-index: 170;
       display: inline-flex;
@@ -219,7 +220,7 @@
       line-height: 1;
       padding-top: 1px;
       white-space: nowrap;
-      max-width: 130px;
+      max-width: 126px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -298,7 +299,7 @@
       width: 100%;
       max-width: 560px;
       margin: 0 auto;
-      padding: 64px 16px 56px;
+      padding: 60px 16px 56px;
       min-height: 100dvh;
       opacity: 0;
       transform: translateY(10px);
@@ -306,25 +307,26 @@
     }
 
     .view.has-sticky {
-      padding-top: 12px;
+      padding-top: 0;
     }
 
     .view.active { display: flex; flex-direction: column; }
     .view.visible { opacity: 1; transform: translateY(0); }
 
-    /* Compact Sticky Top Bar inside every section */
+    /* Sticky Top Bar — anchors cleanly on mobile Chrome & Safari */
     .sticky-bar {
       position: sticky;
       top: 0;
-      z-index: 120;
+      z-index: 140;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 0 12px;
-      margin-bottom: 6px;
-      padding-right: 146px; /* Room for fixed music pill */
-      background: linear-gradient(180deg, rgba(253, 251, 247, 0.96) 72%, rgba(253, 251, 247, 0) 100%);
-      backdrop-filter: blur(4px);
+      padding: 10px 156px 10px 16px;
+      margin: 0 -16px 12px;
+      background: rgba(253, 251, 247, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1.5px dashed rgba(45, 42, 38, 0.14);
     }
 
     .step-pill {
@@ -337,6 +339,7 @@
       font-size: 12px;
       font-weight: 800;
       box-shadow: 1.5px 2px 0 var(--ink);
+      white-space: nowrap;
     }
 
     .page-kicker {
@@ -349,9 +352,9 @@
 
     .page-title {
       font-family: 'Caveat', cursive;
-      font-size: 38px;
+      font-size: clamp(30px, 7.8vw, 38px);
       font-weight: 700;
-      line-height: 1.06;
+      line-height: 1.08;
       margin: 0 0 18px;
     }
 
@@ -375,7 +378,7 @@
     }
 
     /* =========================================================================
-       1. 6.5-SECOND ANIMATED NEW YEAR 2027 OPENING SEQUENCE
+       1. 8.8-SECOND ANIMATED NEW YEAR 2027 OPENING SEQUENCE
        ========================================================================= */
     .opening-overlay {
       position: fixed;
@@ -401,7 +404,7 @@
       position: relative;
       width: 100%;
       max-width: 410px;
-      min-height: 318px;
+      min-height: 324px;
       background: var(--white);
       border: var(--border);
       border-radius: 18px;
@@ -425,7 +428,7 @@
 
     .opening-heading {
       font-family: 'Caveat', cursive;
-      font-size: 38px;
+      font-size: clamp(32px, 8.2vw, 38px);
       font-weight: 700;
       line-height: 1.1;
       margin: 10px 0 8px;
@@ -468,7 +471,7 @@
       font-weight: 700;
       color: var(--ink-soft);
       cursor: pointer;
-      padding: 4px 8px;
+      padding: 4px 10px;
       border-radius: 999px;
       display: none;
       z-index: 8;
@@ -506,7 +509,7 @@
 
     .intro-progress-fill.running {
       width: 100%;
-      transition: width 8s linear;
+      transition: width 8.8s linear;
     }
 
     .fairy-bulb-anim {
@@ -543,7 +546,7 @@
 
     .hub-title {
       font-family: 'Caveat', cursive;
-      font-size: 42px;
+      font-size: clamp(34px, 9vw, 42px);
       font-weight: 700;
       line-height: 1.05;
       margin: 4px 0 10px;
@@ -574,10 +577,10 @@
       margin-top: 8px;
     }
 
-    @media (min-width: 480px) {
+    @media (min-width: 420px) {
       .hub-cards {
         grid-template-columns: repeat(2, 1fr);
-        gap: 18px;
+        gap: 16px;
       }
     }
 
@@ -597,12 +600,12 @@
       transition: transform 0.22s var(--spring), box-shadow 0.2s ease;
     }
 
-    @media (min-width: 480px) {
+    @media (min-width: 420px) {
       .hub-card {
         flex-direction: column;
         align-items: flex-start;
         gap: 12px;
-        padding: 22px 16px 18px;
+        padding: 22px 15px 18px;
       }
     }
 
@@ -635,7 +638,7 @@
 
     .hub-card-title {
       font-family: 'Caveat', cursive;
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 700;
       line-height: 1.06;
       margin: 0 0 3px;
@@ -677,7 +680,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .hub-footer {
@@ -688,17 +691,25 @@
       color: var(--ink-soft);
     }
 
+    .hub-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
     .replay-intro-btn {
-      background: transparent;
-      border: 1.5px dashed rgba(45, 42, 38, 0.35);
+      background: var(--white);
+      border: 1.6px dashed rgba(45, 42, 38, 0.42);
       border-radius: 999px;
-      padding: 5px 14px;
+      padding: 7px 14px;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--ink-soft);
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: background 0.2s ease, color 0.2s ease, border-style 0.2s ease;
     }
 
     .replay-intro-btn:hover {
@@ -965,15 +976,6 @@
       margin-top: 10px;
     }
 
-    .slide-end-nudge {
-      display: none;
-      margin-top: 14px;
-      text-align: center;
-      animation: popIn 0.3s var(--spring);
-    }
-
-    .slide-end-nudge.show { display: block; }
-
     .timeline-list {
       display: none;
       flex-direction: column;
@@ -1031,7 +1033,7 @@
       height: 455px;
       margin: 6px auto 14px;
       perspective: 1000px;
-      touch-action: pan-y;
+      touch-action: pan-y; /* Prevents accidental Android edge back-swipes */
     }
 
     .deck-card {
@@ -1046,7 +1048,7 @@
       flex-direction: column;
       user-select: none;
       will-change: transform, opacity;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, box-shadow 0.3s ease;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, box-shadow 0.28s ease;
     }
 
     .deck-card.is-top {
@@ -1081,14 +1083,14 @@
     .deck-card.exit-left {
       z-index: 40;
       pointer-events: none;
-      transform: translate3d(-125%, -14px, 0) rotate(-15deg) !important;
+      transform: translate3d(-118%, -14px, 0) rotate(-13deg) !important;
       opacity: 0 !important;
     }
 
     .deck-card.exit-right {
       z-index: 40;
       pointer-events: none;
-      transform: translate3d(125%, -14px, 0) rotate(15deg) !important;
+      transform: translate3d(118%, -14px, 0) rotate(13deg) !important;
       opacity: 0 !important;
     }
 
@@ -1206,7 +1208,7 @@
       height: 100%;
       width: 5.5%;
       background: linear-gradient(90deg, var(--pink-deep), var(--gold));
-      transition: width 0.32s var(--spring);
+      transition: width 0.28s var(--spring);
     }
 
     .snap-video-wrap {
@@ -1297,6 +1299,29 @@
       margin-bottom: 24px;
     }
 
+    .clouds-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .clouds-status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      background: var(--white);
+      border: 1.6px solid var(--ink);
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 1.5px 2px 0 var(--ink);
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
     .card-heading {
       font-family: 'Caveat', cursive;
       font-size: 29px;
@@ -1311,13 +1336,17 @@
       margin: 0 0 18px;
     }
 
+    /* Flex-wrap centered layout so remaining clouds auto-center cleanly */
     .clouds-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 14px;
     }
 
     .cloud-btn {
+      flex: 0 0 calc(50% - 7px);
+      max-width: 210px;
       position: relative;
       background: transparent;
       border: none;
@@ -1326,12 +1355,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.2s var(--spring), opacity 0.25s ease;
+      transition: transform 0.22s var(--spring), opacity 0.22s ease;
     }
 
     .cloud-btn:hover { transform: scale(1.05) rotate(-1.5deg); }
     .cloud-btn:active { transform: scale(0.92); }
     .cloud-btn.popped { transform: scale(1.25); opacity: 0; pointer-events: none; }
+    .cloud-btn.gone { display: none; }
 
     .cloud-text {
       position: absolute;
@@ -1610,7 +1640,7 @@
     .cheers-wrap { text-align: center; }
 
     /* =========================================================================
-       FULL-SCREEN LIGHTBOX WITH PREV/NEXT & 1.8x SCROLLABLE ZOOM
+       FULL-SCREEN LIGHTBOX WITH PREV/NEXT & 3-STEP ZOOM (1.8x -> 2.4x -> Fit)
        ========================================================================= */
     .lightbox {
       position: fixed;
@@ -1654,7 +1684,8 @@
       justify-content: center;
     }
 
-    .lightbox-stage.zoomed {
+    .lightbox-stage.zoom-1,
+    .lightbox-stage.zoom-2 {
       align-items: flex-start;
       justify-content: flex-start;
     }
@@ -1669,10 +1700,17 @@
       margin: auto;
     }
 
-    .lightbox-stage.zoomed img {
+    .lightbox-stage.zoom-1 img {
       max-width: none;
       max-height: none;
       width: 180%;
+      margin: 0;
+    }
+
+    .lightbox-stage.zoom-2 img {
+      max-width: none;
+      max-height: none;
+      width: 240%;
       margin: 0;
     }
 
@@ -1722,11 +1760,11 @@
         <span class="music-bar"></span>
       </span>
     </span>
-    <span id="music-label" class="music-label">Paused • Tap</span>
+    <span id="music-label" class="music-label">Muted</span>
   </button>
 
   <!-- =========================================================================
-       1. 6.5-SECOND ANIMATED NEW YEAR 2027 OPENING SEQUENCE
+       1. 8.8-SECOND ANIMATED NEW YEAR 2027 OPENING SEQUENCE
        ========================================================================= -->
   <div id="opening-overlay" class="opening-overlay" role="dialog" aria-modal="true" aria-labelledby="opening-title">
     <div id="opening-card" class="opening-card">
@@ -1741,7 +1779,7 @@
         <path d="M12 2L14 9.5L21.5 11.5L14 13.5L12 21L10 13.5L2.5 11.5L10 9.5L12 2Z" fill="#FADADD" stroke="#2D2A26" stroke-width="1.6"/>
       </svg>
 
-      <!-- Stage 0: Sealed Cozy Cover Card -->
+      <!-- Pre-tap Cover State -->
       <div id="intro-stage-cover" class="intro-stage-box active">
         <svg width="240" height="72" viewBox="0 0 240 72" fill="none" style="max-width:100%;" aria-hidden="true">
           <path d="M10 14 Q120 34 230 14" stroke="#2D2A26" stroke-width="1.8" stroke-linecap="round"/>
@@ -1749,16 +1787,40 @@
           <circle class="fairy-bulb-anim" style="animation-delay:0.3s;" cx="84" cy="26" r="4.5" fill="#FADADD" stroke="#2D2A26" stroke-width="1.5"/>
           <circle class="fairy-bulb-anim" style="animation-delay:0.6s;" cx="156" cy="26" r="4.5" fill="#D4F3E5" stroke="#2D2A26" stroke-width="1.5"/>
           <circle class="fairy-bulb-anim" style="animation-delay:0.9s;" cx="198" cy="21" r="4.5" fill="#E6E0F8" stroke="#2D2A26" stroke-width="1.5"/>
-          <rect x="86" y="34" width="68" height="32" rx="16" fill="#FFF3B0" stroke="#2D2A26" stroke-width="2"/>
-          <text x="120" y="55" text-anchor="middle" font-family="Caveat, cursive" font-size="22" font-weight="700" fill="#2D2A26">2027</text>
+          <rect x="70" y="34" width="100" height="32" rx="16" fill="#FFF3B0" stroke="#2D2A26" stroke-width="2"/>
+          <text x="120" y="55" text-anchor="middle" font-family="Caveat, cursive" font-size="21" font-weight="700" fill="#2D2A26">2026 → 2027</text>
         </svg>
 
-        <h1 id="opening-title" class="opening-heading">For Aarushi ✨</h1>
-        <p class="opening-sub">A little 2026 scrapbook, taped together for you.</p>
+        <h1 id="opening-title" class="opening-heading">A Little Year-End Sketchbook for You&nbsp;✨</h1>
+        <p class="opening-sub">Put on earphones or turn up your volume 🎧</p>
 
         <button type="button" class="btn-pill btn-yellow" style="padding:11px 22px; font-size:14.5px;" onclick="startOpeningAnimation(event)">
-          Tap to Unwrap 2027 ✨
+          Tap to Unwrap ✨
         </button>
+      </div>
+
+      <!-- Stage 1 (0.0s - 2.5s): Wrapping up 2026 -->
+      <div id="intro-stage-1" class="intro-stage-box">
+        <svg width="240" height="44" viewBox="0 0 240 44" fill="none" style="max-width:100%; margin-bottom:8px;" aria-hidden="true">
+          <path d="M10 12 Q120 34 230 12" stroke="#2D2A26" stroke-width="1.8" stroke-linecap="round"/>
+          <circle class="fairy-bulb-anim" cx="46" cy="20" r="4.5" fill="#F6D365" stroke="#2D2A26" stroke-width="1.5"/>
+          <circle class="fairy-bulb-anim" style="animation-delay:0.35s;" cx="96" cy="26" r="4.5" fill="#FADADD" stroke="#2D2A26" stroke-width="1.5"/>
+          <circle class="fairy-bulb-anim" style="animation-delay:0.7s;" cx="144" cy="26" r="4.5" fill="#D4F3E5" stroke="#2D2A26" stroke-width="1.5"/>
+          <circle class="fairy-bulb-anim" style="animation-delay:1.05s;" cx="194" cy="20" r="4.5" fill="#E6E0F8" stroke="#2D2A26" stroke-width="1.5"/>
+        </svg>
+        <h2 class="opening-heading" style="font-size:42px; margin-bottom:6px;">Wrapping up 2026... ✨</h2>
+        <p class="opening-sub" style="margin-bottom:0;">Ready for 2027</p>
+      </div>
+
+      <!-- Stage 2 (2.5s - 6.2s): Merry Christmas & Happy New Year, Aarushi! -->
+      <div id="intro-stage-2" class="intro-stage-box">
+        <svg class="hub-emblem-center" width="76" height="76" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+          <path d="M40 6V14M40 66V74M6 40H14M66 40H74M16 16L22 22M58 58L64 64M64 16L58 22M22 58L16 64" stroke="#2D2A26" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="40" cy="40" r="24" fill="#FFF3B0" stroke="#2D2A26" stroke-width="2.2"/>
+          <text x="40" y="47" text-anchor="middle" font-family="Caveat, cursive" font-size="23" font-weight="700" fill="#2D2A26">2027</text>
+        </svg>
+        <h2 class="opening-heading" style="font-size:36px; margin:12px 0 6px;">Merry Christmas &amp; Happy New Year,<br />Aarushi! 🎄✨</h2>
+        <p class="opening-sub" style="margin-bottom:0;">Wishing you the happiest 2027 ahead!</p>
       </div>
 
       <!-- Stage 1 (0.0s - 2.5s): Goodbye 2026 -->
@@ -1770,8 +1832,8 @@
           <circle class="fairy-bulb-anim" style="animation-delay:0.7s;" cx="144" cy="26" r="4.5" fill="#D4F3E5" stroke="#2D2A26" stroke-width="1.5"/>
           <circle class="fairy-bulb-anim" style="animation-delay:1.05s;" cx="194" cy="20" r="4.5" fill="#E6E0F8" stroke="#2D2A26" stroke-width="1.5"/>
         </svg>
-        <h2 class="opening-heading" style="font-size:44px; margin-bottom:6px;">Goodbye 2026...</h2>
-        <p class="opening-sub" style="margin-bottom:0;">every late night, every plot twist, every smile.</p>
+        <h2 class="opening-heading" style="font-size:44px; margin-bottom:6px;">Goodbye 2026... ✨</h2>
+        <p class="opening-sub" style="margin-bottom:0;">What a rollercoaster of a year</p>
       </div>
 
       <!-- Stage 2 (2.5s - 6.2s): Happy New Year 2027, Aarushi! -->
@@ -1781,17 +1843,17 @@
           <circle cx="40" cy="40" r="24" fill="#FFF3B0" stroke="#2D2A26" stroke-width="2.2"/>
           <text x="40" y="47" text-anchor="middle" font-family="Caveat, cursive" font-size="23" font-weight="700" fill="#2D2A26">2027</text>
         </svg>
-        <h2 class="opening-heading" style="font-size:42px; margin:12px 0 4px;">Happy New Year 2027,<br />Aarushi! ✨</h2>
+        <h2 class="opening-heading" style="font-size:40px; margin:12px 0 4px;">Happy New Year 2027,<br />Aarushi! 🥳✨</h2>
       </div>
 
-      <!-- Stage 3 (6.2s - 8.0s): Revisit your year -->
+      <!-- Stage 3 (6.2s - 8.8s): Comfortable 2.6s hold -->
       <div id="intro-stage-3" class="intro-stage-box">
         <p class="font-hand" style="font-size:34px; font-weight:700; line-height:1.2; margin:0;">
           Let's revisit your year,<br />one page at a time... 💛
         </p>
       </div>
 
-      <!-- 8-second pastel progress bar -->
+      <!-- 8.8-second pastel progress bar -->
       <div id="intro-progress-track" class="intro-progress-track" aria-hidden="true">
         <div id="intro-progress-fill" class="intro-progress-fill"></div>
       </div>
@@ -1799,7 +1861,7 @@
   </div>
 
   <!-- =========================================================================
-       2. MAIN HUB VIEW (4 BALANCED CARDS)
+       2. MAIN HUB VIEW (4 BALANCED CARDS — 2x2 GRID)
        ========================================================================= -->
   <main id="view-hub" class="view active visible">
     <header class="hub-header">
@@ -1827,7 +1889,7 @@
         </svg>
       </div>
 
-      <h1 class="hub-title">Aarushi's 2026 Sketchbook ✨</h1>
+      <h1 class="hub-title">Aarushi's 2026 Sketchbook&nbsp;✨</h1>
       <div><span class="hub-badge">Relive the Journey • 2026</span></div>
       <p class="hub-subtitle">Four pages, taped in with love. Start at page 1 or tap any card.</p>
     </header>
@@ -1860,7 +1922,7 @@
         </span>
         <div>
           <h2 class="hub-card-title">Snaps &amp; Notes</h2>
-          <p class="hub-card-sub">18 Polaroid Deck + What We Wrote 📌</p>
+          <p class="hub-card-sub">18 Flip Cards + What We Wrote 📌</p>
         </div>
       </button>
 
@@ -1897,7 +1959,10 @@
 
     <div class="hub-footer-wrap">
       <p id="hub-footer" class="hub-footer">Open all four pages to complete the sketchbook ✨</p>
-      <button type="button" class="replay-intro-btn" onclick="replayIntro(event)">Replay Intro ↺</button>
+      <div class="hub-footer-actions">
+        <button type="button" class="btn-pill btn-yellow" onclick="openPage('highlights')">Start the Journey →</button>
+        <button type="button" class="replay-intro-btn" onclick="replayIntro(event)">Replay Intro ↺</button>
+      </div>
     </div>
   </main>
 
@@ -1933,19 +1998,14 @@
         <button type="button" id="next-slide" class="circle-arrow" onclick="stepSlide(1)" aria-label="Next memory">›</button>
       </div>
       <p class="swipe-hint">swipe the photo or use the arrows</p>
-
-      <div id="slide-end-nudge" class="slide-end-nudge">
-        <button type="button" class="btn-pill btn-yellow" onclick="openPage('snaps', 'highlights')">
-          That's all 11! Next: Snaps &amp; Notes →
-        </button>
-      </div>
     </div>
 
     <!-- Full Timeline -->
     <div id="timeline-container" class="timeline-list"></div>
 
+    <!-- Single Continuity CTA (updates text cleanly on Slide 11 or Full Timeline) -->
     <div class="next-footer">
-      <button type="button" class="btn-pill btn-yellow next-cta-btn" onclick="openPage('snaps', 'highlights')">
+      <button type="button" id="highlights-next-cta" class="btn-pill btn-yellow next-cta-btn" onclick="openPage('snaps', 'highlights')">
         Next: Snaps &amp; Notes →
       </button>
     </div>
@@ -1960,8 +2020,8 @@
       <span class="step-pill">2 / 4</span>
     </div>
 
-    <p class="page-kicker">18 moments • flip through the deck</p>
-    <h2 class="page-title">Snaps &amp; Notes 📸</h2>
+    <p class="page-kicker">18 polaroids • swipe or tap to flip through</p>
+    <h2 class="page-title">Snaps &amp; Notes&nbsp;📸</h2>
 
     <!-- Interactive Stacked Polaroid Deck (Cards 1 to 18) -->
     <div id="deck-stage" class="deck-stage"></div>
@@ -1985,7 +2045,7 @@
         <span class="washi washi-mint"></span>
         <div class="media-box loaded">
           <span class="video-badge">🎬 Bonus Clip</span>
-          <video id="snap-bonus-video" src="images/snap_vid.mp4" controls playsinline preload="metadata"></video>
+          <video id="snap-bonus-video" src="images/snap_vid.mp4#t=0.1" controls playsinline preload="metadata"></video>
         </div>
         <div class="polaroid-body">
           <h3 class="polaroid-title" style="margin:0;">A Little Bonus Clip 🎬</h3>
@@ -2000,7 +2060,7 @@
       <span class="doodle-divider-line"></span>
     </div>
 
-    <h3 class="paras-heading">Things We Wrote for Each Other 📌</h3>
+    <h3 class="paras-heading">Things We Wrote for Each Other&nbsp;📌</h3>
 
     <div class="para-stack">
       <!-- 1. para1: What I Wrote for You -->
@@ -2073,11 +2133,14 @@
     </div>
 
     <p class="page-kicker">fresh start • good vibes only</p>
-    <h2 class="page-title">Leave 2026 Stress Behind ✨</h2>
+    <h2 class="page-title">Leave 2026 Stress Behind&nbsp;✨</h2>
 
     <div class="mint-card">
       <span class="washi washi-lavender" style="transform: translateX(-50%) rotate(2deg);"></span>
-      <h3 class="card-heading">Pop the 2026 Stress Clouds</h3>
+      <div class="clouds-header-row">
+        <h3 class="card-heading">Pop the 2026 Stress Clouds</h3>
+        <span id="clouds-status-pill" class="clouds-status-pill">0 / 4 cleared</span>
+      </div>
       <p class="card-desc">Tap each cloud. They don't get to follow you into 2027.</p>
 
       <div id="clouds-grid" class="clouds-grid">
@@ -2165,7 +2228,7 @@
     </div>
 
     <p class="page-kicker">sealed with love ✨</p>
-    <h2 class="page-title">A New Year Note for You 💌</h2>
+    <h2 class="page-title">A New Year Note for You&nbsp;💌</h2>
 
     <div id="envelope-wrap" class="envelope-wrap">
       <div id="envelope-box" class="envelope-box" onclick="openEnvelope(event)">
@@ -2183,6 +2246,7 @@
       <article class="notebook-letter">
         <span class="washi washi-yellow"></span>
 
+        <!-- ========== EDIT YOUR LETTER MESSAGE HERE ========== -->
         <p>Happy New Year Aarushi!! 🥳✨</p>
 
         <p>Ye saal tere liye sach mein bohot hectic raha yaar. Pehle NEET ki preparation, phir exam, phir re-exam 😅 aur uske baad MBBS ki jagah BDS mil gaya. Par koi nahi, jo hota hai acche ke liye hi hota hai, isme bhi aage chalke tera kuch badhiya hi hoga dekhna ✨</p>
@@ -2216,12 +2280,12 @@
   </section>
 
   <!-- =========================================================================
-       FULL-SCREEN LIGHTBOX MODAL (SWIPE / PREV / NEXT + 1.8x ZOOM TOGGLE)
+       FULL-SCREEN LIGHTBOX MODAL (PREV/NEXT + 3-STEP ZOOM: 1.8x -> 2.4x -> FIT)
        ========================================================================= -->
   <div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
     <div class="lightbox-top-tools" onclick="event.stopPropagation()">
       <button type="button" id="lb-zoom-toggle" class="btn-pill btn-yellow" style="padding:6px 14px; font-size:12.5px;" onclick="toggleLightboxZoom()">
-        Zoom In 🔍
+        Zoom 1.8x 🔍
       </button>
       <button type="button" class="btn-pill btn-pink" style="padding:6px 14px; font-size:12.5px;" onclick="closeLightbox(event, true)">
         Close ✕
@@ -2241,7 +2305,7 @@
 
   <script>
     /* =========================================================================
-       11 MILESTONES DATA (EXACT SERIAL ORDER & EXACT FILENAMES)
+       11 MILESTONES DATA (EXACT SERIAL ORDER & #t=0.1 VIDEO THUMBNAIL FIX)
        ========================================================================= */
     const MILESTONES = [
       {
@@ -2301,7 +2365,7 @@
       {
         date: "Nov 18, 2026",
         title: "White Coat",
-        media: "images/08_nov18_whitecoat.mp4",
+        media: "images/08_nov18_whitecoat.mp4#t=0.1",
         type: "video",
         badge: "badge-yellow",
         tape: "washi-yellow",
@@ -2319,7 +2383,7 @@
       {
         date: "Dec 7, 2026",
         title: "First Anatomy Class",
-        media: "images/10_dec7_anatomy.mp4",
+        media: "images/10_dec7_anatomy.mp4#t=0.1",
         type: "video",
         badge: "badge-pink",
         tape: "washi-mint",
@@ -2447,19 +2511,19 @@
     const visited = { highlights: false, snaps: false, stress: false, note: false };
 
     let deckIndex = 0;
-    let deckAnimating = false;
+    let deckFlipTimer = null;
     let snapsInitialized = false;
 
     /* =========================================================================
-       BULLETPROOF 6-TRACK DUAL-DECK CROSSFADING AUDIO ENGINE
+       BULLETPROOF 6-TRACK DUAL-DECK CROSSFADING AUDIO ENGINE (900ms, iOS SAFE)
        ========================================================================= */
     const TRACKS = {
-      opening:    { src: "audio/dilruba.mp3",  label: "♪ Dilruba" },
-      hub:        { src: "audio/barfi.mp3",    label: "♪ Barfi Theme" },
-      highlights: { src: "audio/journey.mp3",  label: "♪ Journey Song" },
-      snaps:      { src: "audio/sham.mp3",     label: "♪ Sham" },
-      stress:     { src: "audio/aashiyan.mp3", label: "♪ Aashiyan" },
-      note:       { src: "audio/tenusang.mp3", label: "♪ Tenu Sang" }
+      intro:      { src: "audio/dilruba.mp3",  label: "Dilruba Dilnasheen" },
+      hub:        { src: "audio/barfi.mp3",    label: "Kyon • Barfi" },
+      highlights: { src: "audio/journey.mp3",  label: "Journey Song" },
+      snaps:      { src: "audio/sham.mp3",     label: "Sham" },
+      stress:     { src: "audio/aashiyan.mp3", label: "Aashiyan" },
+      note:       { src: "audio/tenusang.mp3", label: "Tenu Sang Rakhna" }
     };
 
     const deckA = document.getElementById("audio-deck-a");
@@ -2467,12 +2531,12 @@
     const musicPill = document.getElementById("music-pill");
     const musicLabel = document.getElementById("music-label");
 
-    const TARGET_VOL = 0.35;
-    const FADE_MS = 650;
+    const TARGET_VOL = 0.34;
+    const FADE_MS = 900;
 
     let activeDeck = deckA;
     let inactiveDeck = deckB;
-    let activeTrackKey = "opening";
+    let activeTrackKey = "intro";
     let audioPlaying = false;
     let userManuallyMuted = false;
     let resumeAfterVideo = false;
@@ -2489,8 +2553,8 @@
 
     function fadeDeck(deck, toVol, durationMs, onComplete) {
       cancelFade(deck);
-      const startVol = typeof deck.volume === "number" ? deck.volume : 0;
-      const steps = Math.max(1, Math.round(durationMs / 40));
+      const startVol = typeof deck.volume === "number" ? deck.volume : TARGET_VOL;
+      const steps = Math.max(1, Math.round(durationMs / 45));
       let step = 0;
 
       const timer = setInterval(() => {
@@ -2503,7 +2567,7 @@
           cancelFade(deck);
           if (onComplete) onComplete();
         }
-      }, 40);
+      }, 45);
 
       deckFadeTimers.set(deck, timer);
     }
@@ -2511,16 +2575,13 @@
     function updateMusicUI() {
       const trackInfo = TRACKS[activeTrackKey] || TRACKS.hub;
       musicPill.classList.toggle("playing", audioPlaying);
-      if (userManuallyMuted) {
-        musicLabel.textContent = `${trackInfo.label} • Muted`;
-      } else if (audioPlaying) {
-        musicLabel.textContent = trackInfo.label;
+      if (userManuallyMuted || !audioPlaying) {
+        musicLabel.textContent = "Muted";
       } else {
-        musicLabel.textContent = "Paused • Tap";
+        musicLabel.textContent = `♪ ${trackInfo.label}`;
       }
     }
 
-    // Must be called synchronously inside a user tap handler to unlock standby deck on Safari/iOS
     function unlockBothDecks() {
       if (decksUnlocked) return;
       decksUnlocked = true;
@@ -2548,7 +2609,6 @@
       }
     }
 
-    // Synchronously switches & crossfades to the requested track
     function switchTrack(trackKey, forceRestart = false) {
       const info = TRACKS[trackKey];
       if (!info) return;
@@ -2569,21 +2629,19 @@
       const outgoing = activeDeck;
       const incoming = inactiveDeck;
 
-      // Cancel any in-flight fades so rapid taps never overlap two tracks
       cancelFade(outgoing);
       cancelFade(incoming);
 
-      // Fade out outgoing deck cleanly
+      // Fade out outgoing deck cleanly (also pauses cleanly on iOS where .volume is read-only)
       if (!outgoing.paused) {
         fadeDeck(outgoing, 0, FADE_MS, () => {
           try { outgoing.pause(); } catch (e) {}
         });
       }
 
-      // Prepare & play incoming deck synchronously
       try {
         incoming.muted = false;
-        incoming.volume = 0;
+        try { incoming.volume = 0; } catch (e) {}
         if (incoming.getAttribute("src") !== info.src) {
           incoming.src = info.src;
           incoming.load();
@@ -2611,7 +2669,6 @@
         updateMusicUI();
       }
 
-      // Swap deck roles
       activeDeck = incoming;
       inactiveDeck = outgoing;
       updateMusicUI();
@@ -2649,7 +2706,6 @@
       });
     }
 
-    // Smart Video Auto-Pause / Auto-Resume
     document.addEventListener("play", (e) => {
       if (e.target && e.target.tagName === "VIDEO") {
         document.querySelectorAll("video").forEach((v) => {
@@ -2675,7 +2731,7 @@
           if (resumeAfterVideo && !userManuallyMuted && !isAnyVideoPlaying()) {
             resumeAfterVideo = false;
             try {
-              activeDeck.volume = 0;
+              try { activeDeck.volume = 0; } catch (err) {}
               const p = activeDeck.play();
               if (p && typeof p.then === "function") {
                 p.then(() => {
@@ -2694,7 +2750,7 @@
     document.addEventListener("ended", onVideoStopped, true);
 
     /* =========================================================================
-       8-SECOND OPENING ANIMATION SEQUENCE
+       8.8-SECOND OPENING ANIMATION SEQUENCE
        ========================================================================= */
     let introTimers = [];
 
@@ -2714,39 +2770,37 @@
       clearIntroTimers();
       if (e && e.clientX) spawnSparks(e.clientX, e.clientY, 10);
 
-      // Synchronously unlock BOTH decks and start audio/dilruba.mp3 inside the click gesture
       unlockBothDecks();
       userManuallyMuted = false;
-      switchTrack("opening", true);
+      switchTrack("intro", true);
 
-      // Show skip link & animate 8s pastel progress bar
       document.getElementById("intro-skip-btn").classList.add("show");
       const track = document.getElementById("intro-progress-track");
       const fill = document.getElementById("intro-progress-fill");
       track.classList.add("show");
       fill.classList.remove("running");
-      void fill.offsetWidth; // Force reflow so replay restarts cleanly
+      void fill.offsetWidth;
       fill.classList.add("running");
 
-      // Stage 1 (0.0s - 2.5s): Goodbye 2026...
+      // Stage 1 (0.0s - 2.5s): Goodbye 2026
       setIntroStage("intro-stage-1");
-      fireConfetti(35);
+      fireConfetti(40);
 
       // Stage 2 (2.5s - 6.2s): Happy New Year 2027, Aarushi!
       introTimers.push(setTimeout(() => {
         setIntroStage("intro-stage-2");
-        fireConfetti(75);
+        fireConfetti(78);
       }, 2500));
 
-      // Stage 3 (6.2s - 8.0s): Let's revisit your year
+      // Stage 3 (6.2s - 8.8s): Comfortable 2.6s hold
       introTimers.push(setTimeout(() => {
         setIntroStage("intro-stage-3");
       }, 6200));
 
-      // End at 8.0s: Lift overlay to reveal 4-card Hub & crossfade dilruba -> barfi
+      // End at 8.8s: Lift overlay & crossfade to Hub (Kyon • Barfi)
       introTimers.push(setTimeout(() => {
         finishOpeningAnimation();
-      }, 8000));
+      }, 8800));
     }
 
     function finishOpeningAnimation() {
@@ -2796,7 +2850,6 @@
 
     function openPage(page, fromPage = null) {
       pauseAllVideos();
-      // Trigger track change synchronously inside the click handler (never inside setTimeout!)
       unlockBothDecks();
       switchTrack(page, false);
 
@@ -2818,7 +2871,6 @@
 
     function goHub(fromPage) {
       pauseAllVideos();
-      // Trigger Barfi Theme synchronously inside the click handler
       unlockBothDecks();
       switchTrack("hub", false);
 
@@ -2844,8 +2896,19 @@
     }
 
     /* =========================================================================
-       SECTION 1: HIGHLIGHTS POLAROID BUILDER
+       SECTION 1: HIGHLIGHTS POLAROID BUILDER (SINGLE NEXT CTA)
        ========================================================================= */
+    function updateHighlightsCTA() {
+      const cta = document.getElementById("highlights-next-cta");
+      if (!cta) return;
+      const atEnd = highlightMode === "timeline" || slideIndex === MILESTONES.length - 1;
+      cta.textContent = atEnd
+        ? "That's all 11! Next: Snaps & Notes →"
+        : "Next: Snaps & Notes →";
+      cta.classList.toggle("btn-gold", atEnd);
+      cta.classList.toggle("btn-yellow", !atEnd);
+    }
+
     function buildPolaroid(item, idx) {
       const card = document.createElement("article");
       card.className = `polaroid ${idx % 2 === 0 ? "tilt-l" : "tilt-r"}`;
@@ -2927,7 +2990,7 @@
       document.getElementById("slide-counter").textContent = `${slideIndex + 1} / ${MILESTONES.length}`;
       document.getElementById("prev-slide").disabled = slideIndex === 0;
       document.getElementById("next-slide").disabled = slideIndex === MILESTONES.length - 1;
-      document.getElementById("slide-end-nudge").classList.toggle("show", slideIndex === MILESTONES.length - 1);
+      updateHighlightsCTA();
 
       const dotsWrap = document.getElementById("slide-dots");
       dotsWrap.innerHTML = "";
@@ -2974,6 +3037,7 @@
       document.getElementById("btn-timeline").classList.toggle("active", !isSlide);
       document.getElementById("slide-container").style.display = isSlide ? "block" : "none";
       document.getElementById("timeline-container").classList.toggle("active", !isSlide);
+      updateHighlightsCTA();
     }
 
     function stepSlide(delta) {
@@ -2985,7 +3049,7 @@
     }
 
     /* =========================================================================
-       SECTION 2: SEQUENTIAL 18-CARD ALTERNATING DECK, BONUS VIDEO & PINNED PARAS
+       SECTION 2: SEQUENTIAL 18-CARD ALTERNATING DECK (INSTANT COUNTER FIX)
        ========================================================================= */
     const TAPE_CLASSES = ["washi-pink", "washi-yellow", "washi-mint", "washi-lavender"];
 
@@ -3000,22 +3064,22 @@
       { num: 8,  path: "images/8.jpg",  caption: "Agdam bagdam chitram😳" },
       { num: 9,  path: "images/9.jpg",  caption: "Dahej mai aaya hua aadmi🤣" },
       { num: 10, path: "images/10.jpg", caption: "Free therapy wall — bas stationery ka kharcha laga hai.😂" },
-      { num: 11, path: "images/11.jpg", caption: "Pakistani spotted ☠" },
+      { num: 11, path: "images/11.jpg", caption: "Pakistani spotted☠" },
       { num: 12, path: "images/12.jpg", caption: "Best couple😍🥰" },
       { num: 13, path: "images/13.jpg", caption: "Pritam uncle😇btw Atif Aslam top hona chiaaye naa" },
       { num: 14, path: "images/14.jpg", caption: "Basic hostel room ko seedha Pinterest board bana diya" },
-      { num: 15, path: "images/15.jpg", caption: "Coffee wale log college aake chai peene lage" },
-      { num: 16, path: "images/16.jpg", caption: "“The Khana Banter”😂pr aaj tak kuch nhi khilaya🙂" },
+      { num: 15, path: "images/15.jpg", caption: "Coffee wale log cog cake chai peene lage" },
+      { num: 16, path: "images/16.jpg", caption: "“The Khana Banter”😂pr aah tak kuch nhi khilaya🙂" },
       { num: 17, path: "images/17.jpg", caption: "Tere di hui pehli treat😋" },
-      { num: 18, path: "images/18.jpg", caption: "Majdoori x 2 🤣" }
+      { num: 18, path: "images/18.jpg", caption: "Majdoori x 3 🤣" }
     ];
 
-    function updateDeckControls() {
+    function updateDeckControls(targetIdx = deckIndex) {
       const total = SNAPS_DECK.length;
-      const done = deckIndex >= total;
-      document.getElementById("deck-counter").textContent = done ? `All ${total} Flipped ✨` : `${deckIndex + 1} / ${total}`;
-      document.getElementById("deck-progress-fill").style.width = `${Math.min(100, ((deckIndex + (done ? 0 : 1)) / total) * 100)}%`;
-      document.getElementById("deck-prev").disabled = deckIndex === 0;
+      const done = targetIdx >= total;
+      document.getElementById("deck-counter").textContent = done ? `All ${total} Flipped ✨` : `${targetIdx + 1} / ${total}`;
+      document.getElementById("deck-progress-fill").style.width = `${Math.min(100, ((targetIdx + (done ? 0 : 1)) / total) * 100)}%`;
+      document.getElementById("deck-prev").disabled = targetIdx <= 0;
       document.getElementById("deck-next").disabled = done;
     }
 
@@ -3110,14 +3174,13 @@
           <span style="font-size:44px;">🃏✨</span>
           <h3 class="font-hand" style="font-size:34px; margin:0; line-height:1.1;">All 18 Snaps Flipped! ✨</h3>
           <p style="font-size:13.5px; color:#645E56; margin:0 0 6px;">Scroll down for the bonus clip &amp; the notes we wrote for each other 👇</p>
-          <button type="button" class="btn-pill btn-yellow" onclick="resetDeck(event)">Deal Deck Again ↺</button>
+          <button type="button" class="btn-pill btn-yellow" onclick="resetDeck(event)">↺ Flip from #1</button>
         `;
         stage.appendChild(endCard);
-        updateDeckControls();
+        updateDeckControls(deckIndex);
         return;
       }
 
-      // Render up to 3 cards in the stack (back to front)
       const maxPos = Math.min(2, SNAPS_DECK.length - 1 - deckIndex);
       for (let pos = maxPos; pos >= 0; pos--) {
         const cardEl = createDeckCardElement(SNAPS_DECK[deckIndex + pos], pos);
@@ -3134,30 +3197,40 @@
         }
       }
 
-      // Preload next 2 upcoming cards eagerly
       for (let look = 1; look <= 3; look++) {
         if (SNAPS_DECK[deckIndex + look]) {
           resolveImage(SNAPS_DECK[deckIndex + look].path, true);
         }
       }
 
-      updateDeckControls();
+      updateDeckControls(deckIndex);
     }
 
     function nextDeckCard(overrideDir = null) {
-      if (deckAnimating || deckIndex >= SNAPS_DECK.length) return;
+      if (deckIndex >= SNAPS_DECK.length) return;
+
+      // Cancel any in-flight timer cleanly so rapid taps never desync the counter
+      if (deckFlipTimer) {
+        clearTimeout(deckFlipTimer);
+        deckFlipTimer = null;
+        renderDeck();
+      }
+
       const stage = document.getElementById("deck-stage");
       const topCard = stage.querySelector(".deck-card.is-top");
       if (!topCard) return;
 
-      deckAnimating = true;
-      // Alternating direction: Odd cards (index 0,2,4...) -> LEFT; Even cards (index 1,3,5...) -> RIGHT
-      const dir = overrideDir || (deckIndex % 2 === 0 ? "left" : "right");
-      topCard.classList.remove("dragging");
+      const outgoingIndex = deckIndex;
+      // Increment index & update counter/progress IMMEDIATELY on tap/swipe!
+      deckIndex++;
+      updateDeckControls(deckIndex);
+
+      // Odd cards (#1, #3, #5...) glide LEFT; Even cards (#2, #4, #6...) glide RIGHT
+      const dir = overrideDir || (outgoingIndex % 2 === 0 ? "left" : "right");
+      topCard.classList.remove("dragging", "is-top");
       topCard.style.transform = "";
       topCard.classList.add(dir === "left" ? "exit-left" : "exit-right");
 
-      // Promote underlying cards smoothly while top card flies out
       const nextCard = stage.querySelector(".deck-card.is-next");
       const thirdCard = stage.querySelector(".deck-card.is-third");
       if (nextCard) {
@@ -3169,22 +3242,29 @@
         thirdCard.classList.add("is-next");
       }
 
-      setTimeout(() => {
-        deckIndex++;
-        deckAnimating = false;
+      deckFlipTimer = setTimeout(() => {
+        deckFlipTimer = null;
         renderDeck();
-      }, 330);
+      }, 310);
     }
 
     function prevDeckCard() {
-      if (deckAnimating || deckIndex <= 0) return;
+      if (deckIndex <= 0) return;
+      if (deckFlipTimer) {
+        clearTimeout(deckFlipTimer);
+        deckFlipTimer = null;
+      }
       deckIndex--;
-      // Fly back in from the exact side it exited
+      updateDeckControls(deckIndex);
       const fromSide = deckIndex % 2 === 0 ? "left" : "right";
       renderDeck(fromSide);
     }
 
     function resetDeck(e) {
+      if (deckFlipTimer) {
+        clearTimeout(deckFlipTimer);
+        deckFlipTimer = null;
+      }
       if (e && e.clientX) spawnSparks(e.clientX, e.clientY, 8);
       deckIndex = 0;
       renderDeck();
@@ -3198,7 +3278,7 @@
       let moved = false;
 
       function onStart(clientX, clientY, target) {
-        if (deckAnimating || (target && target.closest(".zoom-btn"))) return;
+        if (target && target.closest(".zoom-btn")) return;
         startX = clientX;
         startY = clientY;
         currentX = 0;
@@ -3207,12 +3287,13 @@
         card.classList.add("dragging");
       }
 
-      function onMove(clientX, clientY) {
+      function onMove(clientX, clientY, ev) {
         if (!isDragging) return;
         const dx = clientX - startX;
         const dy = clientY - startY;
         if (Math.abs(dx) > 8) moved = true;
-        if (Math.abs(dx) > Math.abs(dy)) {
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+          if (ev && ev.cancelable) ev.preventDefault();
           currentX = dx;
           const rot = dx * 0.06;
           card.style.transform = `translate3d(${dx}px, ${Math.min(18, Math.abs(dx) * 0.06)}px, 0) rotate(${rot}deg)`;
@@ -3224,7 +3305,7 @@
         isDragging = false;
         card.classList.remove("dragging");
 
-        if (Math.abs(currentX) > 70) {
+        if (Math.abs(currentX) > 65) {
           nextDeckCard(currentX < 0 ? "left" : "right");
         } else if (!moved) {
           card.style.transform = "";
@@ -3241,15 +3322,15 @@
 
       card.addEventListener("touchmove", (e) => {
         const t = e.touches[0];
-        onMove(t.clientX, t.clientY);
-      }, { passive: true });
+        onMove(t.clientX, t.clientY, e);
+      }, { passive: false });
 
       card.addEventListener("touchend", onEnd);
       card.addEventListener("touchcancel", onEnd);
 
       card.addEventListener("mousedown", (e) => {
         onStart(e.clientX, e.clientY, e.target);
-        const handleMouseMove = (ev) => onMove(ev.clientX, ev.clientY);
+        const handleMouseMove = (ev) => onMove(ev.clientX, ev.clientY, ev);
         const handleMouseUp = () => {
           window.removeEventListener("mousemove", handleMouseMove);
           window.removeEventListener("mouseup", handleMouseUp);
@@ -3305,16 +3386,16 @@
     }
 
     /* =========================================================================
-       FULL-SCREEN LIGHTBOX WITH PREV/NEXT, SWIPE & 1.8x ZOOM TOGGLE
+       FULL-SCREEN LIGHTBOX WITH PREV/NEXT & 3-STEP ZOOM (1.8x -> 2.4x -> FIT)
        ========================================================================= */
     let lbItems = [];
     let lbIndex = 0;
-    let lbZoomed = false;
+    let lbZoomStep = 0; // 0 = Fit, 1 = 1.8x, 2 = 2.4x
 
     function openLightbox(items, index = 0) {
       lbItems = items;
       lbIndex = index;
-      lbZoomed = false;
+      lbZoomStep = 0;
       renderLightbox();
       document.getElementById("lightbox").classList.add("open");
     }
@@ -3323,13 +3404,17 @@
       const item = lbItems[lbIndex];
       if (!item) return;
       const stage = document.getElementById("lightbox-stage");
-      stage.classList.toggle("zoomed", lbZoomed);
+      stage.classList.remove("zoom-1", "zoom-2");
+      if (lbZoomStep === 1) stage.classList.add("zoom-1");
+      if (lbZoomStep === 2) stage.classList.add("zoom-2");
       stage.scrollTop = 0;
       stage.scrollLeft = 0;
 
       document.getElementById("lightbox-img").src = item.src;
       document.getElementById("lightbox-cap").textContent = item.cap || "";
-      document.getElementById("lb-zoom-toggle").textContent = lbZoomed ? "Fit Screen ⤢" : "Zoom In 🔍";
+
+      const zoomLabels = ["Zoom 1.8x 🔍", "Zoom 2.4x 🔍", "Fit Screen ⤢"];
+      document.getElementById("lb-zoom-toggle").textContent = zoomLabels[lbZoomStep];
 
       const multi = lbItems.length > 1;
       document.getElementById("lb-prev").style.visibility = multi ? "visible" : "hidden";
@@ -3339,7 +3424,7 @@
     }
 
     function toggleLightboxZoom() {
-      lbZoomed = !lbZoomed;
+      lbZoomStep = (lbZoomStep + 1) % 3;
       renderLightbox();
     }
 
@@ -3347,7 +3432,7 @@
       const next = lbIndex + delta;
       if (next < 0 || next >= lbItems.length) return;
       lbIndex = next;
-      lbZoomed = false;
+      lbZoomStep = 0;
       renderLightbox();
     }
 
@@ -3355,7 +3440,7 @@
       const lb = document.getElementById("lightbox");
       if (force || (e && e.target === lb)) {
         lb.classList.remove("open");
-        lbZoomed = false;
+        lbZoomStep = 0;
       }
     }
 
@@ -3372,7 +3457,7 @@
       if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
 
       const lbOpen = document.getElementById("lightbox").classList.contains("open");
-      if (lbOpen && !lbZoomed && lbItems.length > 1) {
+      if (lbOpen && lbZoomStep === 0 && lbItems.length > 1) {
         if (dx < 0) stepLightbox(1);
         else stepLightbox(-1);
         return;
@@ -3402,29 +3487,41 @@
     });
 
     /* =========================================================================
-       SECTION 3: STRESS CLOUDS & 2027 MANIFESTATION JAR
+       SECTION 3: STRESS CLOUDS (LIVE PILL + CENTERED REMAINING) & 2027 JAR
        ========================================================================= */
     let poppedClouds = 0;
+
+    function updateCloudsPill() {
+      const pill = document.getElementById("clouds-status-pill");
+      if (!pill) return;
+      pill.textContent = poppedClouds === 4 ? "4 / 4 cleared ✨" : `${poppedClouds} / 4 cleared`;
+    }
+
     function popCloud(btn, e) {
       if (btn.classList.contains("popped")) return;
       btn.classList.add("popped");
       poppedClouds++;
+      updateCloudsPill();
       if (e) spawnSparks(e.clientX, e.clientY, 8);
 
-      if (poppedClouds === 4) {
-        setTimeout(() => {
+      setTimeout(() => {
+        btn.classList.add("gone");
+        if (poppedClouds === 4) {
           document.getElementById("clouds-grid").style.display = "none";
           document.getElementById("sky-cleared").classList.add("show");
           document.getElementById("reset-clouds").classList.add("show");
           fireConfetti(60);
-        }, 240);
-      }
+        }
+      }, 240);
     }
 
     function resetClouds() {
       poppedClouds = 0;
-      document.querySelectorAll(".cloud-btn").forEach((b) => b.classList.remove("popped"));
-      document.getElementById("clouds-grid").style.display = "grid";
+      updateCloudsPill();
+      document.querySelectorAll(".cloud-btn").forEach((b) => {
+        b.classList.remove("popped", "gone");
+      });
+      document.getElementById("clouds-grid").style.display = "flex";
       document.getElementById("sky-cleared").classList.remove("show");
       document.getElementById("reset-clouds").classList.remove("show");
     }
