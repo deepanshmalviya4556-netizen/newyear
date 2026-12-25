@@ -506,7 +506,7 @@
 
     .intro-progress-fill.running {
       width: 100%;
-      transition: width 6.5s linear;
+      transition: width 8s linear;
     }
 
     .fairy-bulb-anim {
@@ -1022,69 +1022,195 @@
     }
 
     /* =========================================================================
-       4. SECTION 2: RANDOM SNAPS & PINNED PARAS
+       4. SECTION 2: SEQUENTIAL 18-CARD INTERACTIVE DECK & PINNED PARAS
        ========================================================================= */
-    .snaps-header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .snaps-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .snap-card {
-      position: relative;
-      background: var(--white);
-      border: var(--border);
-      border-radius: 7px;
-      padding: 8px 8px 16px;
-      box-shadow: 3px 4px 0px var(--ink);
-      cursor: zoom-in;
-      transition: transform 0.2s var(--spring), box-shadow 0.2s ease;
-    }
-
-    .snap-card:hover {
-      transform: translateY(-3px) rotate(0deg) !important;
-      box-shadow: 5px 6px 0px var(--ink);
-    }
-
-    .snap-media {
+    .deck-stage {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 5;
-      border: 1.5px solid var(--ink);
-      border-radius: 4px;
+      max-width: 390px;
+      height: 455px;
+      margin: 6px auto 14px;
+      perspective: 1000px;
+      touch-action: pan-y;
+    }
+
+    .deck-card {
+      position: absolute;
+      inset: 0;
+      background: var(--white);
+      border: var(--border);
+      border-radius: 10px;
+      padding: 13px 13px 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      will-change: transform, opacity;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, box-shadow 0.3s ease;
+    }
+
+    .deck-card.is-top {
+      z-index: 30;
+      cursor: grab;
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+      opacity: 1;
+    }
+
+    .deck-card.is-top:active {
+      cursor: grabbing;
+    }
+
+    .deck-card.is-next {
+      z-index: 20;
+      pointer-events: none;
+      transform: translate3d(0, 12px, 0) scale(0.96) rotate(1.8deg);
+      opacity: 0.96;
+    }
+
+    .deck-card.is-third {
+      z-index: 10;
+      pointer-events: none;
+      transform: translate3d(0, 22px, 0) scale(0.92) rotate(-2.2deg);
+      opacity: 0.88;
+    }
+
+    .deck-card.dragging {
+      transition: none !important;
+    }
+
+    .deck-card.exit-left {
+      z-index: 40;
+      pointer-events: none;
+      transform: translate3d(-125%, -14px, 0) rotate(-15deg) !important;
+      opacity: 0 !important;
+    }
+
+    .deck-card.exit-right {
+      z-index: 40;
+      pointer-events: none;
+      transform: translate3d(125%, -14px, 0) rotate(15deg) !important;
+      opacity: 0 !important;
+    }
+
+    .deck-media {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      border: 1.8px solid var(--ink);
+      border-radius: 6px;
       overflow: hidden;
       background: linear-gradient(110deg, #F8EFE6 25%, #FFF8E7 45%, #FDE7EA 55%, #F8EFE6 75%);
       background-size: 240% 100%;
       animation: shimmerMove 1.5s linear infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .snap-media.loaded {
+    .deck-media.loaded {
       background: #201E1C;
       animation: none;
     }
 
-    .snap-media img {
+    .deck-media img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
     }
 
-    .snap-media img.is-loaded { opacity: 1; }
+    .deck-media img.is-loaded { opacity: 1; }
+
+    .deck-num-pill {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      background: var(--yellow);
+      color: var(--ink);
+      border: 1.6px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      box-shadow: 2px 2px 0 var(--ink);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .deck-caption-wrap {
+      padding-top: 12px;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .deck-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .deck-end-card {
+      position: absolute;
+      inset: 0;
+      background: #FFFDF0;
+      border: var(--border);
+      border-radius: 14px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      animation: popIn 0.4s var(--spring);
+    }
+
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 390px;
+      margin: 18px auto 0;
+    }
+
+    .deck-progress-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .deck-progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--white);
+      border: 1.6px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .deck-progress-fill {
+      height: 100%;
+      width: 5.5%;
+      background: linear-gradient(90deg, var(--pink-deep), var(--gold));
+      transition: width 0.32s var(--spring);
+    }
 
     .snap-video-wrap {
-      margin-bottom: 26px;
+      margin: 26px 0;
     }
 
     .doodle-divider {
@@ -1623,19 +1749,19 @@
           <circle class="fairy-bulb-anim" style="animation-delay:0.3s;" cx="84" cy="26" r="4.5" fill="#FADADD" stroke="#2D2A26" stroke-width="1.5"/>
           <circle class="fairy-bulb-anim" style="animation-delay:0.6s;" cx="156" cy="26" r="4.5" fill="#D4F3E5" stroke="#2D2A26" stroke-width="1.5"/>
           <circle class="fairy-bulb-anim" style="animation-delay:0.9s;" cx="198" cy="21" r="4.5" fill="#E6E0F8" stroke="#2D2A26" stroke-width="1.5"/>
-          <rect x="68" y="34" width="104" height="32" rx="16" fill="#FFF3B0" stroke="#2D2A26" stroke-width="2"/>
-          <text x="120" y="55" text-anchor="middle" font-family="Caveat, cursive" font-size="22" font-weight="700" fill="#2D2A26">2026 → 2027</text>
+          <rect x="86" y="34" width="68" height="32" rx="16" fill="#FFF3B0" stroke="#2D2A26" stroke-width="2"/>
+          <text x="120" y="55" text-anchor="middle" font-family="Caveat, cursive" font-size="22" font-weight="700" fill="#2D2A26">2027</text>
         </svg>
 
-        <h1 id="opening-title" class="opening-heading">For Aarushi • 2026 → 2027</h1>
-        <p class="opening-sub">A cozy little sketchbook packed with your year's best memories.</p>
+        <h1 id="opening-title" class="opening-heading">For Aarushi ✨</h1>
+        <p class="opening-sub">A little 2026 scrapbook, taped together for you.</p>
 
         <button type="button" class="btn-pill btn-yellow" style="padding:11px 22px; font-size:14.5px;" onclick="startOpeningAnimation(event)">
           Tap to Unwrap 2027 ✨
         </button>
       </div>
 
-      <!-- Stage 1 (0.0s - 1.8s): Goodbye 2026 -->
+      <!-- Stage 1 (0.0s - 2.5s): Goodbye 2026 -->
       <div id="intro-stage-1" class="intro-stage-box">
         <svg width="240" height="44" viewBox="0 0 240 44" fill="none" style="max-width:100%; margin-bottom:8px;" aria-hidden="true">
           <path d="M10 12 Q120 34 230 12" stroke="#2D2A26" stroke-width="1.8" stroke-linecap="round"/>
@@ -1645,10 +1771,10 @@
           <circle class="fairy-bulb-anim" style="animation-delay:1.05s;" cx="194" cy="20" r="4.5" fill="#E6E0F8" stroke="#2D2A26" stroke-width="1.5"/>
         </svg>
         <h2 class="opening-heading" style="font-size:44px; margin-bottom:6px;">Goodbye 2026...</h2>
-        <p class="opening-sub" style="margin-bottom:0;">Every late night, every milestone, every memory.</p>
+        <p class="opening-sub" style="margin-bottom:0;">every late night, every plot twist, every smile.</p>
       </div>
 
-      <!-- Stage 2 (1.8s - 5.2s): Happy New Year 2027, Aarushi! -->
+      <!-- Stage 2 (2.5s - 6.2s): Happy New Year 2027, Aarushi! -->
       <div id="intro-stage-2" class="intro-stage-box">
         <svg class="hub-emblem-center" width="76" height="76" viewBox="0 0 80 80" fill="none" aria-hidden="true">
           <path d="M40 6V14M40 66V74M6 40H14M66 40H74M16 16L22 22M58 58L64 64M64 16L58 22M22 58L16 64" stroke="#2D2A26" stroke-width="2" stroke-linecap="round"/>
@@ -1658,14 +1784,14 @@
         <h2 class="opening-heading" style="font-size:42px; margin:12px 0 4px;">Happy New Year 2027,<br />Aarushi! ✨</h2>
       </div>
 
-      <!-- Stage 3 (5.2s - 6.5s): Revisit your year -->
+      <!-- Stage 3 (6.2s - 8.0s): Revisit your year -->
       <div id="intro-stage-3" class="intro-stage-box">
         <p class="font-hand" style="font-size:34px; font-weight:700; line-height:1.2; margin:0;">
-          Let's revisit your year —<br />one page at a time 💛
+          Let's revisit your year,<br />one page at a time... 💛
         </p>
       </div>
 
-      <!-- 6.5-second pastel progress bar -->
+      <!-- 8-second pastel progress bar -->
       <div id="intro-progress-track" class="intro-progress-track" aria-hidden="true">
         <div id="intro-progress-fill" class="intro-progress-fill"></div>
       </div>
@@ -1733,8 +1859,8 @@
           </svg>
         </span>
         <div>
-          <h2 class="hub-card-title">Random Snaps &amp; Notes</h2>
-          <p class="hub-card-sub">Candid Snaps + What We Wrote 📌</p>
+          <h2 class="hub-card-title">Snaps &amp; Notes</h2>
+          <p class="hub-card-sub">18 Polaroid Deck + What We Wrote 📌</p>
         </div>
       </button>
 
@@ -1810,7 +1936,7 @@
 
       <div id="slide-end-nudge" class="slide-end-nudge">
         <button type="button" class="btn-pill btn-yellow" onclick="openPage('snaps', 'highlights')">
-          That's all 11! Next: Random Snaps &amp; Notes →
+          That's all 11! Next: Snaps &amp; Notes →
         </button>
       </div>
     </div>
@@ -1820,13 +1946,13 @@
 
     <div class="next-footer">
       <button type="button" class="btn-pill btn-yellow next-cta-btn" onclick="openPage('snaps', 'highlights')">
-        Next: Random Snaps &amp; Notes →
+        Next: Snaps &amp; Notes →
       </button>
     </div>
   </section>
 
   <!-- =========================================================================
-       4. SECTION 2 — RANDOM SNAPS & NOTES
+       4. SECTION 2 — SEQUENTIAL 18-CARD DECK, BONUS VIDEO & PINNED PARAS
        ========================================================================= -->
   <section id="view-snaps" class="view has-sticky">
     <div class="sticky-bar">
@@ -1834,16 +1960,24 @@
       <span class="step-pill">2 / 4</span>
     </div>
 
-    <p class="page-kicker">unfiltered memories • no order needed</p>
-    <div class="snaps-header-row">
-      <h2 class="page-title" style="margin-bottom:0;">Random Snaps 📸</h2>
-      <button type="button" class="btn-pill btn-yellow" style="padding:7px 14px; font-size:12.5px;" onclick="shuffleSnaps(event)">
-        Shuffle 🔀
-      </button>
-    </div>
+    <p class="page-kicker">18 moments • flip through the deck</p>
+    <h2 class="page-title">Snaps &amp; Notes 📸</h2>
 
-    <!-- Shuffled 2-Column Polaroid Grid -->
-    <div id="snaps-grid" class="snaps-grid"></div>
+    <!-- Interactive Stacked Polaroid Deck (Cards 1 to 18) -->
+    <div id="deck-stage" class="deck-stage"></div>
+
+    <!-- Deck Controls -->
+    <div class="deck-controls">
+      <button type="button" id="deck-prev" class="circle-arrow" onclick="prevDeckCard()" aria-label="Previous card">‹</button>
+      <div class="deck-progress-center">
+        <span id="deck-counter" class="story-counter">1 / 18</span>
+        <div class="deck-progress-track">
+          <div id="deck-progress-fill" class="deck-progress-fill"></div>
+        </div>
+      </div>
+      <button type="button" id="deck-next" class="circle-arrow" onclick="nextDeckCard()" aria-label="Next card">›</button>
+    </div>
+    <p class="swipe-hint">tap card, swipe, or use arrows • alternates left &amp; right</p>
 
     <!-- Bonus Video Clip (auto-hides if snap_vid.mp4 is not present) -->
     <div id="snap-video-wrap" class="snap-video-wrap">
@@ -2289,9 +2423,13 @@
       const phase1Paths = [
         ...MILESTONES.filter((m) => m.type === "image").map((m) => m.media),
         "images/para1.jpg",
-        "images/para2.jpg"
+        "images/para2.jpg",
+        "images/1.jpg",
+        "images/2.jpg",
+        "images/3.jpg",
+        "images/4.jpg"
       ];
-      const phase2Paths = Array.from({ length: 19 }, (_, i) => `images/${i + 1}.jpg`);
+      const phase2Paths = Array.from({ length: 14 }, (_, i) => `images/${i + 5}.jpg`);
 
       // Phase 1: High-priority immediate preload
       phase1Paths.forEach((p) => resolveImage(p, true));
@@ -2308,24 +2446,21 @@
     let slideIndex = 0;
     const visited = { highlights: false, snaps: false, stress: false, note: false };
 
-    let snapOrder = Array.from({ length: 19 }, (_, i) => i + 1);
+    let deckIndex = 0;
+    let deckAnimating = false;
     let snapsInitialized = false;
-    let visibleSnapItems = [];
 
     /* =========================================================================
        BULLETPROOF 6-TRACK DUAL-DECK CROSSFADING AUDIO ENGINE
        ========================================================================= */
     const TRACKS = {
-      opening:    { src: "audio/dilruba.mp3",  label: "Dilruba" },
-      hub:        { src: "audio/barfi.mp3",    label: "Barfi Theme" },
-      highlights: { src: "audio/journey.mp3",  label: "Journey Song" },
-      snaps:      { src: "audio/sham.mp3",     label: "Sham" },
-      stress:     { src: "audio/aashiyan.mp3", label: "Aashiyan" },
-      note:       { src: "audio/tenusang.mp3", label: "Tenu Sang Rakhna" }
+      opening:    { src: "audio/dilruba.mp3",  label: "♪ Dilruba" },
+      hub:        { src: "audio/barfi.mp3",    label: "♪ Barfi Theme" },
+      highlights: { src: "audio/journey.mp3",  label: "♪ Journey Song" },
+      snaps:      { src: "audio/sham.mp3",     label: "♪ Sham" },
+      stress:     { src: "audio/aashiyan.mp3", label: "♪ Aashiyan" },
+      note:       { src: "audio/tenusang.mp3", label: "♪ Tenu Sang" }
     };
-
-    // Tiny silent WAV URI used strictly to unlock the inactive deck on Safari/iOS
-    const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
     const deckA = document.getElementById("audio-deck-a");
     const deckB = document.getElementById("audio-deck-b");
@@ -2333,7 +2468,7 @@
     const musicLabel = document.getElementById("music-label");
 
     const TARGET_VOL = 0.35;
-    const FADE_MS = 800;
+    const FADE_MS = 650;
 
     let activeDeck = deckA;
     let inactiveDeck = deckB;
@@ -2377,7 +2512,7 @@
       const trackInfo = TRACKS[activeTrackKey] || TRACKS.hub;
       musicPill.classList.toggle("playing", audioPlaying);
       if (userManuallyMuted) {
-        musicLabel.textContent = "Muted";
+        musicLabel.textContent = `${trackInfo.label} • Muted`;
       } else if (audioPlaying) {
         musicLabel.textContent = trackInfo.label;
       } else {
@@ -2385,13 +2520,13 @@
       }
     }
 
-    // Must be called synchronously inside a user tap handler
+    // Must be called synchronously inside a user tap handler to unlock standby deck on Safari/iOS
     function unlockBothDecks() {
       if (decksUnlocked) return;
       decksUnlocked = true;
       try {
         inactiveDeck.muted = true;
-        inactiveDeck.src = SILENT_WAV;
+        inactiveDeck.src = TRACKS.hub.src;
         const p = inactiveDeck.play();
         if (p && typeof p.then === "function") {
           p.then(() => {
@@ -2405,6 +2540,7 @@
           });
         } else {
           inactiveDeck.pause();
+          inactiveDeck.currentTime = 0;
           inactiveDeck.muted = false;
         }
       } catch (e) {
@@ -2558,7 +2694,7 @@
     document.addEventListener("ended", onVideoStopped, true);
 
     /* =========================================================================
-       6.5-SECOND OPENING ANIMATION SEQUENCE
+       8-SECOND OPENING ANIMATION SEQUENCE
        ========================================================================= */
     let introTimers = [];
 
@@ -2583,7 +2719,7 @@
       userManuallyMuted = false;
       switchTrack("opening", true);
 
-      // Show skip link & animate 6.5s pastel progress bar
+      // Show skip link & animate 8s pastel progress bar
       document.getElementById("intro-skip-btn").classList.add("show");
       const track = document.getElementById("intro-progress-track");
       const fill = document.getElementById("intro-progress-fill");
@@ -2592,25 +2728,25 @@
       void fill.offsetWidth; // Force reflow so replay restarts cleanly
       fill.classList.add("running");
 
-      // Stage 1 (0.0s - 1.8s): Goodbye 2026...
+      // Stage 1 (0.0s - 2.5s): Goodbye 2026...
       setIntroStage("intro-stage-1");
       fireConfetti(35);
 
-      // Stage 2 (1.8s - 5.2s): Happy New Year 2027, Aarushi! (held 3.4s)
+      // Stage 2 (2.5s - 6.2s): Happy New Year 2027, Aarushi!
       introTimers.push(setTimeout(() => {
         setIntroStage("intro-stage-2");
         fireConfetti(75);
-      }, 1800));
+      }, 2500));
 
-      // Stage 3 (5.2s - 6.5s): Let's revisit your year
+      // Stage 3 (6.2s - 8.0s): Let's revisit your year
       introTimers.push(setTimeout(() => {
         setIntroStage("intro-stage-3");
-      }, 5200));
+      }, 6200));
 
-      // End at 6.5s: Lift overlay to reveal 4-card Hub & crossfade dilruba -> barfi
+      // End at 8.0s: Lift overlay to reveal 4-card Hub & crossfade dilruba -> barfi
       introTimers.push(setTimeout(() => {
         finishOpeningAnimation();
-      }, 6500));
+      }, 8000));
     }
 
     function finishOpeningAnimation() {
@@ -2673,8 +2809,7 @@
       } else if (page === "snaps") {
         if (!snapsInitialized) {
           snapsInitialized = true;
-          shuffleArray(snapOrder);
-          renderSnapsGrid();
+          renderDeck();
           initParas();
           initBonusVideo();
         }
@@ -2850,69 +2985,278 @@
     }
 
     /* =========================================================================
-       SECTION 2: RANDOM SNAPS (AUTO-HIDE MISSING), BONUS VIDEO & PINNED PARAS
+       SECTION 2: SEQUENTIAL 18-CARD ALTERNATING DECK, BONUS VIDEO & PINNED PARAS
        ========================================================================= */
     const TAPE_CLASSES = ["washi-pink", "washi-yellow", "washi-mint", "washi-lavender"];
 
-    function shuffleArray(arr) {
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
+    const SNAPS_DECK = [
+      { num: 1,  path: "images/1.jpg",  caption: "Majdoorii😭" },
+      { num: 2,  path: "images/2.jpg",  caption: "Damn grill!!" },
+      { num: 3,  path: "images/3.jpg",  caption: "Tere liye hi shahyri thi ye🤣" },
+      { num: 4,  path: "images/4.jpg",  caption: "10/10 art but college ke judge ka judgment loose tha" },
+      { num: 5,  path: "images/5.jpg",  caption: "Sahi hai, kam se kam AC wala lecture hall toh mila hai🤣" },
+      { num: 6,  path: "images/6.jpg",  caption: "😍" },
+      { num: 7,  path: "images/7.jpg",  caption: "Majdoori x 2" },
+      { num: 8,  path: "images/8.jpg",  caption: "Agdam bagdam chitram😳" },
+      { num: 9,  path: "images/9.jpg",  caption: "Dahej mai aaya hua aadmi🤣" },
+      { num: 10, path: "images/10.jpg", caption: "Free therapy wall — bas stationery ka kharcha laga hai.😂" },
+      { num: 11, path: "images/11.jpg", caption: "Pakistani spotted☠" },
+      { num: 12, path: "images/12.jpg", caption: "Best couple😍🥰" },
+      { num: 13, path: "images/13.jpg", caption: "Pritam uncle😇btw Atif Aslam top hona chiaaye naa" },
+      { num: 14, path: "images/14.jpg", caption: "Basic hostel room ko seedha Pinterest board bana diya" },
+      { num: 15, path: "images/15.jpg", caption: "Coffee wale log cog cake chai peene lage" },
+      { num: 16, path: "images/16.jpg", caption: "“The Khana Banter”😂pr aah tak kuch nhi khilaya🙂" },
+      { num: 17, path: "images/17.jpg", caption: "Tere di hui pehli treat😋" },
+      { num: 18, path: "images/18.jpg", caption: "Majdoori x 2 🤣" }
+    ];
+
+    function updateDeckControls() {
+      const total = SNAPS_DECK.length;
+      const done = deckIndex >= total;
+      document.getElementById("deck-counter").textContent = done ? `All ${total} Flipped ✨` : `${deckIndex + 1} / ${total}`;
+      document.getElementById("deck-progress-fill").style.width = `${Math.min(100, ((deckIndex + (done ? 0 : 1)) / total) * 100)}%`;
+      document.getElementById("deck-prev").disabled = deckIndex === 0;
+      document.getElementById("deck-next").disabled = done;
     }
 
-    function shuffleSnaps(e) {
-      if (e) spawnSparks(e.clientX, e.clientY, 7);
-      shuffleArray(snapOrder);
-      renderSnapsGrid();
-    }
+    function createDeckCardElement(item, stackPos) {
+      const card = document.createElement("article");
+      const posClass = stackPos === 0 ? "is-top" : stackPos === 1 ? "is-next" : "is-third";
+      card.className = `deck-card ${posClass}`;
+      card.dataset.index = item.num - 1;
 
-    function renderSnapsGrid() {
-      const grid = document.getElementById("snaps-grid");
-      grid.innerHTML = "";
-      visibleSnapItems = [];
-
-      snapOrder.forEach((num, idx) => {
-        const basePath = `images/${num}.jpg`;
-        const card = document.createElement("div");
-        card.className = "snap-card";
-        const tilt = ((idx % 2 === 0 ? -1 : 1) * (0.7 + (num % 3) * 0.45)).toFixed(2);
-        card.style.transform = `rotate(${tilt}deg)`;
-
-        card.innerHTML = `
-          <span class="washi washi-sm ${TAPE_CLASSES[idx % TAPE_CLASSES.length]}"></span>
-          <div class="snap-media">
-            <img alt="Random Snap" decoding="async" />
+      card.innerHTML = `
+        <span class="washi ${TAPE_CLASSES[(item.num - 1) % TAPE_CLASSES.length]}"></span>
+        <div class="deck-media">
+          <span class="deck-num-pill">#${item.num}</span>
+          <img alt="Snap #${item.num}" decoding="async" />
+          <button type="button" class="zoom-btn" aria-label="Zoom snap #${item.num}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2D2A26" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="11" y1="8" x2="11" y2="14"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+          </button>
+          <div class="media-fallback">
+            <span style="font-size:30px;">📸</span>
+            <p style="margin:6px 0 0; font-size:13px; color:#645E56;">Photo not found:</p>
+            <span class="fallback-pill">${item.path}</span>
           </div>
-        `;
-        grid.appendChild(card);
+        </div>
+        <div class="deck-caption-wrap">
+          <p class="deck-caption">${item.caption}</p>
+        </div>
+      `;
 
-        const mediaBox = card.querySelector(".snap-media");
-        const img = card.querySelector("img");
+      const mediaBox = card.querySelector(".deck-media");
+      const img = card.querySelector("img");
+      const zoomBtn = card.querySelector(".zoom-btn");
+      const fallback = card.querySelector(".media-fallback");
 
-        resolveImage(basePath, false).then((url) => {
-          if (!url) {
-            card.style.display = "none";
-            return;
+      resolveImage(item.path, stackPos <= 1).then((url) => {
+        if (!url) {
+          mediaBox.classList.add("loaded");
+          img.style.display = "none";
+          zoomBtn.style.display = "none";
+          fallback.classList.add("show");
+          return;
+        }
+        img.onload = () => {
+          mediaBox.classList.add("loaded");
+          img.classList.add("is-loaded");
+        };
+        img.src = url;
+        if (img.complete && img.naturalWidth > 0) {
+          mediaBox.classList.add("loaded");
+          img.classList.add("is-loaded");
+        }
+        zoomBtn.onclick = (e) => {
+          e.stopPropagation();
+          openDeckLightbox(item.num - 1);
+        };
+      });
+
+      if (stackPos === 0) {
+        attachDeckDragHandlers(card);
+      }
+
+      return card;
+    }
+
+    function openDeckLightbox(startIdx) {
+      Promise.all(SNAPS_DECK.map((s) => resolveImage(s.path, false))).then((urls) => {
+        const items = [];
+        let targetIdx = 0;
+        SNAPS_DECK.forEach((s, i) => {
+          if (urls[i]) {
+            if (i === startIdx) targetIdx = items.length;
+            items.push({ src: urls[i], cap: `#${s.num} — ${s.caption}` });
           }
-          const itemObj = { src: url, cap: "Random Snap 📸" };
-          visibleSnapItems.push(itemObj);
-
-          img.onload = () => {
-            mediaBox.classList.add("loaded");
-            img.classList.add("is-loaded");
-          };
-          img.src = url;
-          if (img.complete && img.naturalWidth > 0) {
-            mediaBox.classList.add("loaded");
-            img.classList.add("is-loaded");
-          }
-          card.onclick = () => {
-            const currentIdx = visibleSnapItems.indexOf(itemObj);
-            openLightbox(visibleSnapItems, currentIdx >= 0 ? currentIdx : 0);
-          };
         });
+        if (items.length > 0) openLightbox(items, targetIdx);
+      });
+    }
+
+    function renderDeck(enterFromDir = null) {
+      const stage = document.getElementById("deck-stage");
+      stage.innerHTML = "";
+
+      if (deckIndex >= SNAPS_DECK.length) {
+        const endCard = document.createElement("div");
+        endCard.className = "deck-end-card";
+        endCard.innerHTML = `
+          <span class="washi washi-yellow"></span>
+          <span style="font-size:44px;">🃏✨</span>
+          <h3 class="font-hand" style="font-size:34px; margin:0; line-height:1.1;">All 18 Snaps Flipped! ✨</h3>
+          <p style="font-size:13.5px; color:#645E56; margin:0 0 6px;">Scroll down for the bonus clip &amp; the notes we wrote for each other 👇</p>
+          <button type="button" class="btn-pill btn-yellow" onclick="resetDeck(event)">Deal Deck Again ↺</button>
+        `;
+        stage.appendChild(endCard);
+        updateDeckControls();
+        return;
+      }
+
+      // Render up to 3 cards in the stack (back to front)
+      const maxPos = Math.min(2, SNAPS_DECK.length - 1 - deckIndex);
+      for (let pos = maxPos; pos >= 0; pos--) {
+        const cardEl = createDeckCardElement(SNAPS_DECK[deckIndex + pos], pos);
+        if (pos === 0 && enterFromDir) {
+          cardEl.classList.add(enterFromDir === "left" ? "exit-left" : "exit-right");
+          stage.appendChild(cardEl);
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              cardEl.classList.remove("exit-left", "exit-right");
+            });
+          });
+        } else {
+          stage.appendChild(cardEl);
+        }
+      }
+
+      // Preload next 2 upcoming cards eagerly
+      for (let look = 1; look <= 3; look++) {
+        if (SNAPS_DECK[deckIndex + look]) {
+          resolveImage(SNAPS_DECK[deckIndex + look].path, true);
+        }
+      }
+
+      updateDeckControls();
+    }
+
+    function nextDeckCard(overrideDir = null) {
+      if (deckAnimating || deckIndex >= SNAPS_DECK.length) return;
+      const stage = document.getElementById("deck-stage");
+      const topCard = stage.querySelector(".deck-card.is-top");
+      if (!topCard) return;
+
+      deckAnimating = true;
+      // Alternating direction: Odd cards (index 0,2,4...) -> LEFT; Even cards (index 1,3,5...) -> RIGHT
+      const dir = overrideDir || (deckIndex % 2 === 0 ? "left" : "right");
+      topCard.classList.remove("dragging");
+      topCard.style.transform = "";
+      topCard.classList.add(dir === "left" ? "exit-left" : "exit-right");
+
+      // Promote underlying cards smoothly while top card flies out
+      const nextCard = stage.querySelector(".deck-card.is-next");
+      const thirdCard = stage.querySelector(".deck-card.is-third");
+      if (nextCard) {
+        nextCard.classList.remove("is-next");
+        nextCard.classList.add("is-top");
+      }
+      if (thirdCard) {
+        thirdCard.classList.remove("is-third");
+        thirdCard.classList.add("is-next");
+      }
+
+      setTimeout(() => {
+        deckIndex++;
+        deckAnimating = false;
+        renderDeck();
+      }, 330);
+    }
+
+    function prevDeckCard() {
+      if (deckAnimating || deckIndex <= 0) return;
+      deckIndex--;
+      // Fly back in from the exact side it exited
+      const fromSide = deckIndex % 2 === 0 ? "left" : "right";
+      renderDeck(fromSide);
+    }
+
+    function resetDeck(e) {
+      if (e && e.clientX) spawnSparks(e.clientX, e.clientY, 8);
+      deckIndex = 0;
+      renderDeck();
+    }
+
+    function attachDeckDragHandlers(card) {
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let isDragging = false;
+      let moved = false;
+
+      function onStart(clientX, clientY, target) {
+        if (deckAnimating || (target && target.closest(".zoom-btn"))) return;
+        startX = clientX;
+        startY = clientY;
+        currentX = 0;
+        isDragging = true;
+        moved = false;
+        card.classList.add("dragging");
+      }
+
+      function onMove(clientX, clientY) {
+        if (!isDragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        if (Math.abs(dx) > 8) moved = true;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          currentX = dx;
+          const rot = dx * 0.06;
+          card.style.transform = `translate3d(${dx}px, ${Math.min(18, Math.abs(dx) * 0.06)}px, 0) rotate(${rot}deg)`;
+        }
+      }
+
+      function onEnd() {
+        if (!isDragging) return;
+        isDragging = false;
+        card.classList.remove("dragging");
+
+        if (Math.abs(currentX) > 70) {
+          nextDeckCard(currentX < 0 ? "left" : "right");
+        } else if (!moved) {
+          card.style.transform = "";
+          nextDeckCard();
+        } else {
+          card.style.transform = "";
+        }
+      }
+
+      card.addEventListener("touchstart", (e) => {
+        const t = e.touches[0];
+        onStart(t.clientX, t.clientY, e.target);
+      }, { passive: true });
+
+      card.addEventListener("touchmove", (e) => {
+        const t = e.touches[0];
+        onMove(t.clientX, t.clientY);
+      }, { passive: true });
+
+      card.addEventListener("touchend", onEnd);
+      card.addEventListener("touchcancel", onEnd);
+
+      card.addEventListener("mousedown", (e) => {
+        onStart(e.clientX, e.clientY, e.target);
+        const handleMouseMove = (ev) => onMove(ev.clientX, ev.clientY);
+        const handleMouseUp = () => {
+          window.removeEventListener("mousemove", handleMouseMove);
+          window.removeEventListener("mouseup", handleMouseUp);
+          onEnd();
+        };
+        window.addEventListener("mousemove", handleMouseMove);
+        window.addEventListener("mouseup", handleMouseUp);
       });
     }
 
@@ -3051,6 +3395,9 @@
       if (currentView === "highlights" && highlightMode === "slide") {
         if (e.key === "ArrowRight") stepSlide(1);
         if (e.key === "ArrowLeft") stepSlide(-1);
+      } else if (currentView === "snaps") {
+        if (e.key === "ArrowRight") nextDeckCard();
+        if (e.key === "ArrowLeft") prevDeckCard();
       }
     });
 
